@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Карта присутствия — прототип</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div class="page">
+  <header>
+    <div class="brand">
+      <p class="eyebrow">Вторая итерация · имитация меток</p>
+      <h1>Карта присутствия</h1>
+      <p class="lede">Условная школа. У каждой метки свой ID: система показывает конкретного человека и помещение, в котором он находится.</p>
+    </div>
+    <div class="toolbar">
+      <div class="scenarios" id="scenarios"></div>
+      <div class="transport">
+        <button id="btnPlay" class="primary" type="button">Пуск</button>
+        <button id="btnStep" type="button">Шаг 1 с</button>
+        <div class="speeds" id="speeds"></div>
+        <button id="btnReset" type="button">Сначала</button>
+      </div>
+    </div>
+  </header>
+
+  <section class="stats" id="stats" aria-live="polite"></section>
+  <section class="alerts" id="alerts"></section>
+
+  <main>
+    <div class="board">
+      <div class="plans" id="plans"></div>
+      <p class="note">Оба рисунка лестницы — одна зона S12. Человек на марше виден на двух этажах, в численности он один. Точка внутри комнаты — схема, а не координата с точностью 2 м.</p>
+    </div>
+    <aside id="aside">
+      <label class="search">
+        <span>Найти человека</span>
+        <input id="search" type="search" placeholder="ID, например A-014" autocomplete="off">
+      </label>
+      <div id="detail"></div>
+      <div id="roster"></div>
+      <div id="legend"></div>
+      <div id="graphWrap"></div>
+    </aside>
+  </main>
+
+  <footer>
+    <p>Пороги заполнения взяты из модели, а не придуманы: кабинеты — 2,5 м² на человека (СП 2.4.2.4283-26, п. 27), вестибюль 0,3 м² и рекреации 0,6 и 2 м² (СП 251.1325800.2016, пп. 7.2.15.1, 7.2.14.3, 7.2.14.2), лестница — 0,84 чел/м² на подъём группы М0-1 (приказ МЧС № 1140, прил. 2). Пропуск марша в имитации задан отдельно: 2 человека в секунду, ширина 1,2 м. Встречные направления делят этот ресурс по очереди.</p>
+    <p>Приёмники и метки не подключены. В каждом помещении стоит воображаемый ESP32, на человеке — BLE-метка. По уровню сигнала выбирается помещение.</p>
+  </footer>
+</div>
+<script src="app.js"></script>
+</body>
+</html>
