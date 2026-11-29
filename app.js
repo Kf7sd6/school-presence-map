@@ -100,20 +100,13 @@ const GPOS = {
   C202: [230, 128],
 };
 
-const SCENARIOS = {
-  day: { title: "Школьный день", phase: "lesson" },
-  break: { title: "Перемена сейчас", phase: "break" },
-  opposing: { title: "Встречные потоки", phase: "opposing" },
-};
-
-const T_MAX = 50 * 60;
+const T_MAX = 8 * 60 * 60;
 const SPEEDS = [1, 4, 10];
 
-let scenarioId = "break";
 let people = [];
 let t = 0;
 let running = false;
-let speed = 4;
+let speed = 1;
 let selectedId = null;
 let selectedZone = null;
 let query = "";
@@ -125,7 +118,6 @@ const sim = {
   turn: {},
   credit: {},
   flows: {},
-  flowHistory: {},
   peak: {},
   waitingIn: {},
   phase: "lesson",
@@ -245,16 +237,6 @@ function beginBreak() {
   }
 }
 
-function beginOpposing() {
-  sim.phase = "break";
-  sim.breakMinutes = 10;
-  sim.phaseRemaining = 10 * 60;
-  for (const person of people) {
-    const destination = person.home.startsWith("C1") ? "R2" : "R1";
-    setDestination(person, destination);
-  }
-}
-
 function counts() {
   const c = {};
   for (const id of ORDER) c[id] = 0;
@@ -270,11 +252,6 @@ function zoneState(n, k) {
   return "over";
 }
 
-function edgeUsage(a, b) {
-  const key = [a, b].sort().join("|");
-  return (sim.flowHistory[key] || []).length;
-}
-
 function stateLabel(state) {
   if (state === "empty") return "Пустая зона";
   if (state === "ok") return "Обычная загрузка";
@@ -283,9 +260,10 @@ function stateLabel(state) {
 }
 
 function clock(sec) {
-  const m = Math.floor(sec / 60);
-  const s = sec % 60;
-  return `${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}`;
+  const minutes = Math.floor(sec / 60);
+  const h = Math.floor(minutes / 60);
+  const m = minutes % 60;
+  return `${String(h).padStart(2, "0")}:${String(m).padStart(2, "0")}`;
 }
 
 function esc(s) {
@@ -298,8 +276,7 @@ function esc(s) {
   }[c]));
 }
 
-function loadScenario(id, autoplay) {
-  scenarioId = id;
+function resetSimulation(autoplay) {
   people = buildPopulation();
   t = 0;
   acc = 0;
@@ -307,13 +284,10 @@ function loadScenario(id, autoplay) {
   sim.turn = {};
   sim.credit = {};
   sim.flows = {};
-  sim.flowHistory = {};
   sim.peak = {};
   sim.waitingIn = {};
   for (const z of ORDER) sim.peak[z] = 0;
-  if (SCENARIOS[id].phase === "lesson") beginLesson();
-  else if (SCENARIOS[id].phase === "break") beginBreak();
-  else beginOpposing();
+  beginLesson();
   notePeaks();
   selectedId = null;
   selectedZone = null;
@@ -327,7 +301,7 @@ function notePeaks() {
   for (const z of ORDER) sim.peak[z] = Math.max(sim.peak[z] || 0, c[z]);
 }
 
-function step() {
+function stepSecond() {
   if (t >= T_MAX) {
     running = false;
     return;
@@ -370,9 +344,6 @@ function step() {
       p.tny = a.ny;
       const key = `${from}→${to}`;
       flows[key] = (flows[key] || 0) + 1;
-      const edgeKey = [from, to].sort().join("|");
-      if (!sim.flowHistory[edgeKey]) sim.flowHistory[edgeKey] = [];
-      sim.flowHistory[edgeKey].push(t);
     }
   };
 
@@ -413,13 +384,15 @@ function step() {
   }
   sim.waitingIn = waitingIn;
   sim.flows = flows;
-  for (const key of Object.keys(sim.flowHistory)) {
-    sim.flowHistory[key] = sim.flowHistory[key].filter((second) => second > t - 60);
-  }
   notePeaks();
   if (t >= T_MAX) running = false;
   uiDirty = true;
+}
+
+function advanceMinute() {
+  for (let second = 0; second < 60 && t < T_MAX; second += 1) stepSecond();
   buildDots();
+  uiDirty = true;
 }
 
 function svgEl(name, attrs, parent) {
@@ -499,7 +472,7 @@ function buildPlans() {
         "text-anchor": narrow ? "start" : "end",
         "data-count": id,
       }, svg);
-      count.textContent = id === "S12" ? "0/59 чел/мин" : "0";
+      count.textContent = id === "S12" ? "59 чел/мин" : "0";
       const sub = id === "S12" ? spec.stair : `${zone.short}, ${zone.area} м²`;
       svgEl("text", { class: "zname", x: rect.x + 10, y: rect.y + (narrow ? 58 : 42) }, svg).textContent = sub;
       if (id === "S12") {
@@ -548,7 +521,6 @@ function buildDots() {
 
 function renderDots() {
   const c = counts();
-  const stairUsage = edgeUsage("R1", "R2");
   for (const floor of [1, 2]) {
     const svg = document.getElementById(`floor-${floor}`);
     const focus = selectedId
@@ -556,10 +528,10 @@ function renderDots() {
       : selectedZone;
     for (const id of Object.keys(FLOORS[floor].rooms)) {
       const rect = svg.querySelector(`rect[data-zone="${id}"]`);
-      const state = id === "S12" ? zoneState(stairUsage, 59) : zoneState(c[id], ZONES[id].k);
+      const state = id === "S12" ? "ok" : zoneState(c[id], ZONES[id].k);
       rect.setAttribute("class", `zone ${state}${focus === id ? " focus" : ""}`);
       const label = svg.querySelector(`[data-count="${id}"]`);
-      label.textContent = id === "S12" ? `${stairUsage}/59 чел/мин` : `${c[id]}/${ZONES[id].k}`;
+      label.textContent = id === "S12" ? "59 чел/мин" : `${c[id]}/${ZONES[id].k}`;
     }
   }
 
@@ -598,14 +570,14 @@ function renderGraph(c) {
   }).join("");
   const nodes = DISPLAY_ORDER.map((id) => {
     const [x, y] = GPOS[id];
-    const state = id === "S12" ? zoneState(edgeUsage("R1", "R2"), 59) : zoneState(c[id], ZONES[id].k);
+    const state = id === "S12" ? "ok" : zoneState(c[id], ZONES[id].k);
     const fill = state === "empty" ? "#f3efe8" : state === "ok" ? "#d5ebe3" : state === "warn" ? "#f3dd9a" : "#f0b2a8";
     const stroke = focus === id ? "#0f6e73" : "#2a241e";
     const width = focus === id ? 3 : 1.4;
     return `<rect class="gnode" x="${x - 26}" y="${y - 14}" width="52" height="28" rx="6" fill="${fill}" stroke="${stroke}" stroke-width="${width}" data-zone="${id}"></rect>
       <text class="gtext" x="${x}" y="${y + 4}">${id}</text>`;
   }).join("");
-  wrap.innerHTML = `<h3>Граф зон</h3><svg viewBox="0 0 290 156">${lines}${nodes}</svg>`;
+  wrap.innerHTML = `<h3>Схема маршрутов</h3><svg viewBox="0 0 290 156">${lines}${nodes}</svg>`;
 }
 
 function renderRoster(c) {
@@ -675,16 +647,13 @@ function renderDetail(c) {
 
   if (selectedZone) {
     if (selectedZone === "S12") {
-      const usage = edgeUsage("R1", "R2");
-      const state = zoneState(usage, 59);
       detailEl.innerHTML = `
         <p class="card-title">Переход</p>
         <p class="who">S12</p>
         <p class="where">Лестница R1—R2</p>
-        <span class="pill ${state}">${esc(stateLabel(state))}</span>
         <div class="kv">
-          <span>За последнюю минуту</span><b>${usage} чел.</b>
-          <span>Общий лимит</span><b>59 чел/мин</b>
+          <span>Тип</span><b>Межэтажный переход</b>
+          <span>Пропускная способность</span><b>59 чел/мин</b>
         </div>
         <p class="meta">Лестница не является помещением и не входит в численность зон. Оба направления используют один пропускной ресурс.</p>`;
       return;
@@ -724,9 +693,6 @@ function renderDetail(c) {
 
 function renderAlerts(c) {
   const blocks = [];
-  const stairUsage = edgeUsage("R1", "R2");
-  const stairClass = stairUsage >= 48 ? "warn" : "quiet";
-  blocks.push(`<div class="alert ${stairClass}"><b>Лестница S12 — переход.</b> За последнюю минуту прошло ${stairUsage} из 59 допустимых человек. Оба направления делят общий лимит.</div>`);
 
   const overs = ORDER.filter((id) => c[id] > ZONES[id].k);
   if (overs.length) {
@@ -739,31 +705,23 @@ function renderAlerts(c) {
     blocks.push(`<div class="alert warn"><b>Очередь у прохода:</b> ${waiting} чел. Они ещё числятся в зоне, из которой выходят. Встречные направления пропускают по очереди.</div>`);
   }
 
-  const phaseText = sim.phase === "lesson"
-    ? "Урок длится 40 минут. Новые выходы из классов не назначаются."
-    : `Перемена длится ${sim.breakMinutes} мин. Решение выйти принято один раз с вероятностью 0,65.`;
-  blocks.push(`<div class="alert quiet"><b>${sim.phase === "lesson" ? "Урок" : "Перемена"}.</b> ${phaseText}</div>`);
-
   alertsEl.innerHTML = blocks.join("");
 }
 
 function renderStats(c) {
   const sum = ORDER.reduce((s, id) => s + c[id], 0);
   const ok = sum === people.length;
-  const stairUsage = edgeUsage("R1", "R2");
-  const phaseName = sim.phase === "lesson" ? "Урок" : "Перемена";
+  const status = sim.phase === "lesson" ? "Урок" : "Перемена";
+  const remainingMinutes = Math.ceil(sim.phaseRemaining / 60);
+  const overloaded = ORDER.filter((id) => c[id] > ZONES[id].k).length;
   statsEl.innerHTML = `
-    <div class="chip"><span>Время модели</span><strong>${clock(t)}</strong></div>
-    <div class="chip"><span>Шаг</span><strong>1 с · ${speed}×</strong></div>
-    <div class="chip"><span>Люди</span><strong>${sum}${ok ? "" : " !"}</strong></div>
-    <div class="chip"><span>Фаза</span><strong>${phaseName} · ${clock(sim.phaseRemaining)}</strong></div>
-    <div class="chip${stairUsage >= 48 ? " hot" : ""}"><span>Лестница за минуту</span><strong>${stairUsage} / 59</strong></div>
-    <div class="chip"><span>Режим</span><strong>${esc(SCENARIOS[scenarioId].title)}</strong></div>`;
+    <div class="chip"><span>Время</span><strong>${clock(t)}</strong></div>
+    <div class="chip"><span>Сейчас</span><strong>${status}</strong></div>
+    <div class="chip"><span>До звонка</span><strong>${remainingMinutes} мин</strong></div>
+    <div class="chip"><span>Учащиеся</span><strong>${sum}${ok ? "" : " !"}</strong></div>
+    <div class="chip${overloaded ? " hot" : ""}"><span>Перегруженные зоны</span><strong>${overloaded || "Нет"}</strong></div>`;
 
   document.getElementById("btnPlay").textContent = t >= T_MAX ? "Ещё раз" : running ? "Пауза" : "Пуск";
-  document.querySelectorAll("#scenarios button").forEach((btn) => {
-    btn.setAttribute("aria-pressed", btn.dataset.scenario === scenarioId ? "true" : "false");
-  });
   document.querySelectorAll("#speeds button").forEach((btn) => {
     btn.setAttribute("aria-pressed", Number(btn.dataset.speed) === speed ? "true" : "false");
   });
@@ -800,7 +758,7 @@ function frame(now) {
     let guard = 0;
     while (acc >= 1000 && running && guard < 40) {
       acc -= 1000;
-      step();
+      advanceMinute();
       guard += 1;
     }
   }
@@ -818,15 +776,6 @@ function frame(now) {
 }
 
 function wire() {
-  const scenarios = document.getElementById("scenarios");
-  for (const [id, spec] of Object.entries(SCENARIOS)) {
-    const btn = document.createElement("button");
-    btn.type = "button";
-    btn.dataset.scenario = id;
-    btn.textContent = spec.title;
-    btn.addEventListener("click", () => loadScenario(id, true));
-    scenarios.appendChild(btn);
-  }
   const speeds = document.getElementById("speeds");
   for (const value of SPEEDS) {
     const btn = document.createElement("button");
@@ -842,17 +791,13 @@ function wire() {
 
   document.getElementById("btnPlay").addEventListener("click", () => {
     if (t >= T_MAX) {
-      loadScenario(scenarioId, true);
+      resetSimulation(true);
       return;
     }
     running = !running;
     uiDirty = true;
   });
-  document.getElementById("btnStep").addEventListener("click", () => {
-    running = false;
-    step();
-  });
-  document.getElementById("btnReset").addEventListener("click", () => loadScenario(scenarioId, false));
+  document.getElementById("btnReset").addEventListener("click", () => resetSimulation(false));
   document.getElementById("search").addEventListener("input", (event) => {
     query = event.target.value;
     uiDirty = true;
@@ -890,7 +835,7 @@ function wire() {
 
 buildPlans();
 wire();
-loadScenario("break", true);
+resetSimulation(true);
 renderPanels();
 uiDirty = false;
 requestAnimationFrame(frame);

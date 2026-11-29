@@ -47,15 +47,6 @@ header {
   margin-bottom: 16px;
 }
 
-.eyebrow {
-  margin: 0 0 4px;
-  font-size: 12px;
-  font-weight: 700;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: var(--teal);
-}
-
 h1 {
   margin: 0;
   font-size: 34px;
@@ -78,10 +69,20 @@ h1 {
   gap: 8px;
 }
 
-.scenarios, .transport, .speeds, .stats {
+.transport, .speeds, .stats {
   display: flex;
   flex-wrap: wrap;
   gap: 6px;
+}
+
+.transport { align-items: center; }
+.speed-control {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 600;
 }
 
 button {

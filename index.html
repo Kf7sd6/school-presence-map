@@ -13,17 +13,17 @@
 <div class="page">
   <header>
     <div class="brand">
-      <p class="eyebrow">Вторая итерация · имитационная модель</p>
       <h1>Занятость и перемещение в школе</h1>
-      <p class="lede">Секундная симуляция урока и перемены: 48 учащихся перемещаются по графу помещений с ограниченной пропускной способностью переходов.</p>
+      <p class="lede">Карта показывает, где находятся 48 учащихся, как меняется заполненность помещений и где возникают очереди.</p>
     </div>
     <div class="toolbar">
-      <div class="scenarios" id="scenarios"></div>
       <div class="transport">
         <button id="btnPlay" class="primary" type="button">Пуск</button>
-        <button id="btnStep" type="button">Шаг 1 с</button>
-        <div class="speeds" id="speeds"></div>
-        <button id="btnReset" type="button">Сначала</button>
+        <div class="speed-control">
+          <span>Скорость</span>
+          <div class="speeds" id="speeds"></div>
+        </div>
+        <button id="btnReset" type="button">Сбросить</button>
       </div>
     </div>
   </header>
