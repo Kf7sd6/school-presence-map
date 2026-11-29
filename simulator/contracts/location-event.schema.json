@@ -1,0 +1,29 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://school-presence-map.local/contracts/location-event.schema.json",
+  "title": "LocationEvent",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "event_id", "tag_id", "captured_at", "received_at", "building_id",
+    "floor_id", "x_m", "y_m", "accuracy_m", "confidence", "source",
+    "sequence", "map_version"
+  ],
+  "properties": {
+    "event_id": { "type": "string" },
+    "tag_id": { "type": "string" },
+    "captured_at": { "type": "string", "format": "date-time" },
+    "received_at": { "type": "string", "format": "date-time" },
+    "building_id": { "type": "string" },
+    "floor_id": { "type": "integer", "minimum": 1 },
+    "x_m": { "type": "number" },
+    "y_m": { "type": "number" },
+    "accuracy_m": { "type": "number", "minimum": 0 },
+    "confidence": { "type": "number", "minimum": 0, "maximum": 1 },
+    "source": { "type": "string", "enum": ["simulation", "real_tag"] },
+    "sequence": { "type": "integer", "minimum": 0 },
+    "map_version": { "type": "string" },
+    "zone_id": { "type": "string" },
+    "status": { "type": "string", "enum": ["scheduled", "waiting", "moving", "arrived"] }
+  }
+}

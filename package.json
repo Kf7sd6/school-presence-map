@@ -1,0 +1,17 @@
+{
+  "name": "school-presence-map",
+  "version": "0.2.0",
+  "private": true,
+  "type": "module",
+  "description": "School presence map and an independent virtual tag simulator",
+  "scripts": {
+    "simulator": "node simulator/src/server.js",
+    "test": "node --test simulator/test/*.test.js"
+  },
+  "dependencies": {
+    "ws": "^8.18.3"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}

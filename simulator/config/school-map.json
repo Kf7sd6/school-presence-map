@@ -1,0 +1,24 @@
+{
+  "building_id": "school-1",
+  "map_version": "1.0.0",
+  "coordinate_unit": "meter",
+  "zones": {
+    "V0": { "name": "Вестибюль", "floor_id": 1, "x_m": 4, "y_m": 5 },
+    "R1": { "name": "Рекреация, 1 этаж", "floor_id": 1, "x_m": 12, "y_m": 5 },
+    "C101": { "name": "Кабинет 101", "floor_id": 1, "x_m": 8, "y_m": 14 },
+    "C102": { "name": "Кабинет 102", "floor_id": 1, "x_m": 17, "y_m": 14 },
+    "S12": { "name": "Лестница", "floor_id": null, "x_m": 23, "y_m": 7 },
+    "R2": { "name": "Рекреация, 2 этаж", "floor_id": 2, "x_m": 12, "y_m": 5 },
+    "C201": { "name": "Кабинет 201", "floor_id": 2, "x_m": 8, "y_m": 14 },
+    "C202": { "name": "Кабинет 202", "floor_id": 2, "x_m": 17, "y_m": 14 }
+  },
+  "edges": [
+    { "a": "V0", "b": "R1", "travel_time_minutes": 1, "capacity_per_tick": 4 },
+    { "a": "R1", "b": "C101", "travel_time_minutes": 1, "capacity_per_tick": 4 },
+    { "a": "R1", "b": "C102", "travel_time_minutes": 1, "capacity_per_tick": 4 },
+    { "a": "R1", "b": "S12", "travel_time_minutes": 2, "capacity_per_tick": 2 },
+    { "a": "S12", "b": "R2", "travel_time_minutes": 2, "capacity_per_tick": 2 },
+    { "a": "R2", "b": "C201", "travel_time_minutes": 1, "capacity_per_tick": 4 },
+    { "a": "R2", "b": "C202", "travel_time_minutes": 1, "capacity_per_tick": 4 }
+  ]
+}
