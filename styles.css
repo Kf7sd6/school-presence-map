@@ -314,6 +314,7 @@ aside {
 .tag { stroke: #fffdf9; stroke-width: 2; cursor: pointer; }
 .tag.sel { stroke: #083f42; stroke-width: 2; }
 .tag.wait { stroke: #a15c00; stroke-width: 3; }
+.tag.moving { fill: #0f6e73; }
 .tag-label {
   font: 700 14px var(--sans);
   fill: #083f42;
