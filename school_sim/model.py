@@ -120,7 +120,11 @@ class SchoolSimulation:
         self.phase_remaining = 40 * 60
         self.current_break_minutes: int | None = None
         self.flow_credit = [0] * len(self.model.transitions)
+        # The preferred direction is remembered for every shared edge so a
+        # stable person-ID order cannot starve the opposite flow.
+        self.flow_turn = [0] * len(self.model.transitions)
         self.last_flows: dict[tuple[str, str], int] = {}
+        self.last_transitions: dict[str, tuple[str, str, str]] = {}
         self.total_flows: Counter[tuple[str, str]] = Counter()
 
     def counts(self) -> dict[str, int]:
@@ -163,6 +167,7 @@ class SchoolSimulation:
             else:
                 self._begin_lesson()
         self.last_flows = {}
+        self.last_transitions = {}
         ordered = sorted(self.people, key=lambda p: p.id)
         moved: set[str] = set()
         for i, edge in enumerate(self.model.transitions):
@@ -170,23 +175,40 @@ class SchoolSimulation:
             allowance, self.flow_credit[i] = divmod(self.flow_credit[i], 60)
             if allowance == 0:
                 continue
-            candidates = []
+            candidates: tuple[list[tuple[Person, str]], list[tuple[Person, str]]] = ([], [])
             for person in ordered:
                 if person.id in moved or person.zone == person.destination:
                     continue
                 route = self.model.path(person.zone, person.destination)
                 if len(route) > 1 and {route[0], route[1]} == {edge.a, edge.b}:
-                    candidates.append((person, route[1]))
-            for person, nxt in candidates[:allowance]:
+                    direction = 0 if route[0] == edge.a else 1
+                    candidates[direction].append((person, route[1]))
+            for person, nxt in self._share_allowance(i, candidates, allowance):
                 old = person.zone
                 person.zone = nxt
                 person.history.append((self.seconds, nxt))
                 moved.add(person.id)
                 key = (old, nxt)
                 self.last_flows[key] = self.last_flows.get(key, 0) + 1
+                self.last_transitions[person.id] = (old, nxt, edge.kind)
                 self.total_flows[key] += 1
         assert sum(self.counts().values()) == len(self.people)
         return self.counts()
+
+    def _share_allowance(self, edge_index: int,
+                         candidates: tuple[list[tuple[Person, str]],
+                                           list[tuple[Person, str]]],
+                         allowance: int) -> list[tuple[Person, str]]:
+        """Alternate a shared edge between directions while either side waits."""
+        queues = (deque(candidates[0]), deque(candidates[1]))
+        selected: list[tuple[Person, str]] = []
+        turn = self.flow_turn[edge_index]
+        while len(selected) < allowance and (queues[0] or queues[1]):
+            direction = turn if queues[turn] else 1 - turn
+            selected.append(queues[direction].popleft())
+            turn = 1 - direction
+        self.flow_turn[edge_index] = turn
+        return selected
 
     def run(self, seconds: int):
         if seconds < 0:

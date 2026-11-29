@@ -1,4 +1,5 @@
 import unittest
+from school_sim.events import TagEventAdapter
 from school_sim.model import DEFAULT_POPULATION, FLOOR_RECTS, SchoolModel, SchoolSimulation, TRANSITIONS, ZONES
 
 class SchoolModelTests(unittest.TestCase):
@@ -46,6 +47,13 @@ class SchoolModelTests(unittest.TestCase):
         none.run(2600)
         self.assertFalse(none.total_flows)
 
+    def test_break_destinations_are_chosen_once(self):
+        sim = SchoolSimulation(seed=123, break_minutes=(5,))
+        sim.run(2400)
+        destinations = {person.id: person.destination for person in sim.people}
+        sim.run(120)
+        self.assertEqual({person.id: person.destination for person in sim.people}, destinations)
+
     def test_flow_budget_is_per_minute_and_shared(self):
         sim = SchoolSimulation(seed=2, exit_probability=1.0, break_minutes=(5,),
                                population={"C101": 180, "C201": 180})
@@ -58,11 +66,48 @@ class SchoolModelTests(unittest.TestCase):
             self.assertLessEqual(moved, e.people_per_minute)
         self.assertEqual(sum(sim.counts().values()), 360)
 
+    def test_shared_stair_capacity_alternates_directions(self):
+        sim = SchoolSimulation(population={"C101": 100, "C201": 100},
+                               exit_probability=0)
+        for person in sim.people:
+            person.zone = "R1" if person.home == "C101" else "R2"
+            person.destination = "R2" if person.home == "C101" else "R1"
+        sim.phase = "break"
+        sim.phase_remaining = 9999
+        sim.run(60)
+        up = sim.total_flows[("R1", "R2")]
+        down = sim.total_flows[("R2", "R1")]
+        self.assertGreater(up, 0)
+        self.assertGreater(down, 0)
+        self.assertEqual(up + down, 59)
+
     def test_capacity_states_are_alerts_not_truncation(self):
         sim = SchoolSimulation(population={"C101": 30})
         self.assertEqual(sim.states()["C101"], "over")
         self.assertEqual(sim.counts()["C101"], 30)
         self.assertEqual(sim.states()["R1"], "empty")
+
+    def test_tag_snapshot_has_one_unique_event_per_student(self):
+        sim = SchoolSimulation(seed=7)
+        snapshot = TagEventAdapter().snapshot(sim)
+        self.assertEqual(len(snapshot["tags"]), 48)
+        self.assertEqual(len({event["tag_id"] for event in snapshot["tags"]}), 48)
+        self.assertEqual({event["source"] for event in snapshot["tags"]}, {"simulation"})
+        self.assertNotIn("S12", {event["zone_id"] for event in snapshot["tags"]})
+
+    def test_stair_event_is_a_transition_not_a_zone(self):
+        sim = SchoolSimulation(population={"C101": 1}, exit_probability=0)
+        person = sim.people[0]
+        person.zone = "R1"
+        person.destination = "R2"
+        sim.phase = "break"
+        sim.phase_remaining = 9999
+        sim.run(2)
+        event = TagEventAdapter().snapshot(sim)["tags"][0]
+        self.assertEqual(event["status"], "moving")
+        self.assertIsNone(event["zone_id"])
+        self.assertIsNone(event["floor_id"])
+        self.assertEqual(event["transition"], {"from": "R1", "to": "R2", "kind": "stair"})
 
 if __name__ == "__main__":
     unittest.main()
