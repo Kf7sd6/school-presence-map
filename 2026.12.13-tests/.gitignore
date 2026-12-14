@@ -1,0 +1,8 @@
+.pio/
+.vscode/
+.pio-linux/
+__pycache__/
+datasets/*
+
+*.sqlite3*
+firmware/src/wifi_password.h

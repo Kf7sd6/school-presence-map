@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="ru">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Замеры Wi-Fi</title>
+<style>
+*{box-sizing:border-box}body{max-width:480px;margin:auto;padding:20px;background:#f2f4f7;color:#17233a;font:16px/1.5 system-ui}
+section{background:white;border-radius:16px;padding:20px;margin:16px 0}
+h1,h2{margin:0 0 12px;font-size:22px}p{margin:8px 0}input,button,progress{width:100%;font:inherit;margin:6px 0 12px}
+input,button{padding:12px;border:1px solid #ccd3de;border-radius:10px}button{background:#1753be;color:white;border:0;font-weight:600}
+button:disabled{opacity:.5}#stop{background:#993832}#error{color:#993832}li{margin:10px 0;overflow-wrap:anywhere}
+ul{padding:0;list-style:none}#roomTitle{overflow-wrap:anywhere}
+</style>
+<h1>Замеры Wi-Fi · <span id="site"></span></h1>
+<p id="status" role="status">Подключение…</p>
+<p id="error" role="alert"></p>
+<section>
+<form id="newRoom">
+<label>Комната<input id="name" required maxlength="80" placeholder="Например, 305" list="rooms"></label>
+<datalist id="rooms"></datalist>
+<label>Число сканов<input id="target" type="number" min="1" max="500" required value="20"></label>
+<button id="start" disabled>Начать запись</button>
+</form>
+<div id="active" hidden>
+<h2 id="roomTitle"></h2>
+<progress id="progress"></progress>
+<p id="count"></p>
+<button id="stop">Завершить досрочно</button>
+</div>
+<p id="done"></p>
+</section>
+<button id="model" disabled>Передать модель на ESP32</button>
+<p id="modelState" role="status"></p>
+<h2>Последние записи</h2>
+<ul id="history"></ul>
+<script>
+const el=id=>document.getElementById(id)
+const key='KEY_PLACEHOLDER'
+let current=null, busy=false
+function render(s){
+  el('site').textContent=s.site==='dorm'?'Общежитие':'Университет'
+  const online=s.age!==null && s.age<15
+  el('status').textContent=s.age===null?'Ожидание ESP32':(online?'ESP32 на связи':'Нет свежих данных')+
+    ' · '+s.age+' с назад · '+(s.found<0?'ошибка скана':'точек: '+s.found)
+  const a=s.history.find(x=>x.ended===null)
+  current=a?.id
+  el('model').disabled=!!a||!online||s.model==='Передача…'
+  el('modelState').textContent=s.model||'Минимум две комнаты, по три скана и три устойчивые точки в каждой.'
+  el('active').hidden=!a
+  el('newRoom').hidden=!!a
+  el('start').disabled=!online
+  const last=s.history[0]
+  el('done').textContent=(!a && last)?'Запись завершена. Можно перейти в другую комнату.':''
+  if(a){
+    el('roomTitle').textContent=a.room
+    el('progress').max=a.target
+    el('progress').value=a.total
+    el('count').textContent=a.total+' из '+a.target+(a.total?' сканов':' · ждём первый скан')
+  }
+  el('history').replaceChildren(...s.history.map(x=>{
+    const li=document.createElement('li')
+    li.textContent=x.room+' · '+x.total+'/'+x.target+' · '+new Date(x.started*1000).toLocaleString('ru')
+    return li
+  }))
+  el('rooms').replaceChildren(...[...new Set(s.history.map(x=>x.room))].map(x=>new Option(x,x)))
+}
+async function request(action='state',body={}){
+  if(busy && action==='state')return
+  if(busy){setTimeout(()=>request(action,body),100);return}
+  busy=true
+  try{
+    const response=await fetch('/api/'+action,{method:'POST',headers:{Authorization:'Bearer '+key,'Content-Type':'application/json'},body:JSON.stringify(body),signal:AbortSignal.timeout(4000)})
+    if(!response.ok)throw Error(await response.text())
+    render(await response.json())
+    if(action!=='state')el('error').textContent=''
+    if(action==='start')el('name').value=''
+  }catch(e){
+    if(action==='state'){el('status').textContent=key?'Нет связи. Обновите страницу после запуска USB-сбора.':'Откройте полную ссылку из терминала';el('start').disabled=true}
+    else el('error').textContent=e.message
+  }finally{busy=false}
+}
+el('newRoom').onsubmit=e=>{e.preventDefault();request('start',{room:el('name').value,target:Number(el('target').value)})}
+el('model').onclick=()=>{if(confirm('Заменить модель на плате данными выбранного места?'))request('model')}
+el('stop').onclick=()=>request('stop',{id:current})
+request()
+setInterval(()=>request(),1500)
+</script>
+</html>

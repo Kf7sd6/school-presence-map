@@ -1,0 +1,77 @@
+{
+  "folders": [
+    {
+      "path": "Для тестов"
+    },
+    {
+      "path": "firmware"
+    },
+    {
+      "path": "backend"
+    },
+    {
+      "path": "frontend"
+    },
+    {
+      "path": "datasets"
+    }
+  ],
+  "tasks": {
+    "version": "2.0.0",
+    "tasks": [
+      {
+        "label": "ESP32 — собрать прошивку",
+        "type": "process",
+        "command": "${env:HOME}/.platformio/penv/bin/pio",
+        "args": [
+          "run"
+        ],
+        "options": {
+          "cwd": "${workspaceFolder:firmware}"
+        },
+        "group": {
+          "kind": "build",
+          "isDefault": true
+        },
+        "problemMatcher": "$gcc"
+      },
+      {
+        "label": "ESP32 — сбор по USB",
+        "type": "process",
+        "command": "${env:HOME}/.platformio/penv/bin/python",
+        "args": [
+          "${workspaceFolder:backend}/server.py",
+          "--site",
+          "${input:site}"
+        ],
+        "problemMatcher": []
+      },
+      {
+        "label": "ESP32 — тесты сервера",
+        "type": "process",
+        "command": "${env:HOME}/.platformio/penv/bin/python",
+        "args": [
+          "-m",
+          "unittest",
+          "discover",
+          "-s",
+          "${workspaceFolder:backend}",
+          "-v"
+        ],
+        "problemMatcher": []
+      }
+    ],
+    "inputs": [
+      {
+        "id": "site",
+        "type": "pickString",
+        "description": "Место сбора данных",
+        "options": [
+          "dorm",
+          "university"
+        ],
+        "default": "dorm"
+      }
+    ]
+  }
+}
