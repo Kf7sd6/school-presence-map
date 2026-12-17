@@ -1,0 +1,7 @@
+#pragma once
+constexpr char hotspot[] = "";
+constexpr char hotspotPassword[] = "";
+constexpr char uploadKey[] = "";
+constexpr char password[] = "";
+static_assert(sizeof(password) >= 9 && sizeof(password) <= 64, "Set ESP32-Rooms password (8-63 bytes)");
+static_assert(sizeof(hotspot)>1 && sizeof(uploadKey)>1, "Set phone hotspot SSID and upload key");
