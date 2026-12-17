@@ -7,10 +7,7 @@
   --teal: #0f6e73;
   --teal-soft: #e5f3f2;
   --ok: #d5ebe3;
-  --warn: #f3dd9a;
-  --over: #f0b2a8;
   --empty: #f3efe8;
-  --danger: #8d3418;
   --shadow: 0 10px 30px rgba(60, 42, 20, 0.06);
   --sans: "Manrope", "Segoe UI", sans-serif;
 }
@@ -120,19 +117,6 @@ button.primary:hover, button[aria-pressed="true"]:hover { border-color: var(--in
   text-transform: uppercase;
 }
 .chip strong { font-size: 16px; font-weight: 750; }
-.chip.hot strong { color: var(--danger); }
-
-.alerts { display: flex; flex-direction: column; gap: 8px; margin-bottom: 14px; }
-.alert {
-  border-radius: 12px;
-  padding: 10px 14px;
-  font-size: 14px;
-  line-height: 1.4;
-}
-.alert b { font-weight: 750; }
-.alert.quiet { background: #f3ecdf; color: #5c5348; }
-.alert.warn { background: #f8e7b4; color: #6a4b00; }
-.alert.danger { background: #f8d4cc; color: #7a2618; }
 
 main {
   display: grid;
@@ -143,9 +127,11 @@ main {
 
 .plans {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: 1fr;
   gap: 12px;
 }
+
+.floor-switch { display: flex; gap: 6px; }
 
 .floor-card {
   background: var(--card);
@@ -231,7 +217,7 @@ aside {
 }
 .person b { font-weight: 750; }
 .person span { color: var(--muted); }
-.person.on, .zone-pick.on { background: var(--teal-soft); }
+.person.on { background: var(--teal-soft); }
 .person.wait b { color: #8a5a00; }
 .person small { color: #8a5a00; font-weight: 700; }
 
@@ -251,8 +237,6 @@ aside {
 }
 .pill.empty { background: var(--empty); }
 .pill.ok { background: var(--ok); }
-.pill.warn { background: var(--warn); }
-.pill.over { background: var(--over); color: #6e2418; }
 
 .timeline { list-style: none; margin: 8px 0 0; padding: 0 0 0 4px; }
 .timeline li {
@@ -279,7 +263,7 @@ aside {
 .here { color: var(--teal); font-weight: 750; }
 
 .legend { margin-top: 14px; display: grid; gap: 6px; }
-.legend h3, #graphWrap h3 { margin: 0 0 6px; font-size: 13px; }
+.legend h3 { margin: 0 0 6px; font-size: 13px; }
 .swatch { display: flex; align-items: center; gap: 8px; font-size: 13px; color: #3d3832; }
 .swatch i {
   width: 18px;
@@ -290,27 +274,22 @@ aside {
 }
 .swatch i.empty { background: var(--empty); }
 .swatch i.ok { background: var(--ok); }
-.swatch i.warn { background: var(--warn); }
-.swatch i.over { background: var(--over); }
-.swatch i.stair {
-  background:
-    repeating-linear-gradient(-45deg, transparent, transparent 3px, #c4b8a8 3px, #c4b8a8 4px),
-    var(--empty);
-}
-
-#graphWrap { margin-top: 14px; }
-#graphWrap svg { width: 100%; height: auto; }
 
 .zone { stroke: #2a241e; stroke-width: 2.4; cursor: pointer; }
 .zone.empty { fill: var(--empty); }
 .zone.ok { fill: var(--ok); }
-.zone.warn { fill: var(--warn); }
-.zone.over { fill: var(--over); stroke: #8d3418; stroke-width: 3; }
 .zone.focus { stroke: var(--teal); stroke-width: 4; }
+.room { fill: var(--empty); stroke: #a99a87; stroke-width: 1.6; }
+.circ { fill: #fffdf9; stroke: #a99a87; stroke-width: 1.6; }
+.lift { fill: #f3ecdf; stroke: #2a241e; stroke-width: 1.6; }
+.liftx { stroke: #b9ab97; stroke-width: 1.2; pointer-events: none; }
+.stairblk { fill: var(--empty); stroke: #2a241e; stroke-width: 1.6; }
+.step { stroke: #8d8376; stroke-width: 1.4; pointer-events: none; }
+.exitarrow { fill: #2a241e; stroke: #2a241e; stroke-width: 1.6; pointer-events: none; }
+.chev { fill: none; stroke: #6f675e; stroke-width: 2.4; pointer-events: none; }
 .zid { font: 700 18px var(--sans); fill: var(--ink); pointer-events: none; }
 .zname, .zsub { font: 600 12px var(--sans); fill: #5e564c; pointer-events: none; }
 .zcount { font: 700 14px var(--sans); fill: var(--ink); pointer-events: none; }
-.hatch { pointer-events: none; }
 .tag { stroke: #fffdf9; stroke-width: 2; cursor: pointer; }
 .tag.sel { stroke: #083f42; stroke-width: 2; }
 .tag.wait { stroke: #a15c00; stroke-width: 3; }
@@ -322,9 +301,6 @@ aside {
   stroke-width: 4px;
   pointer-events: none;
 }
-.gnode { stroke: #2a241e; stroke-width: 1.4; }
-.gtext { font: 700 11px var(--sans); fill: var(--ink); text-anchor: middle; }
-.gedge { stroke: #8a8176; stroke-width: 1.4; }
 
 footer {
   margin-top: 18px;
@@ -343,6 +319,5 @@ footer p { margin: 0 0 6px; }
 
 @media (max-width: 800px) {
   h1 { font-size: 28px; }
-  .plans { grid-template-columns: 1fr; }
   .page { padding: 14px 12px 28px; }
 }
