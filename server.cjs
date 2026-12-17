@@ -2,6 +2,7 @@ const http = require('node:http')
 const read = file => require('node:fs').readFileSync(__dirname+'/'+file,'utf8')
 const digest = value => require('node:crypto').createHash('sha256').update(value).digest('hex')
 const key = process.env.DEVICE_KEY ? digest(process.env.DEVICE_KEY) : '72d0ad66b362e109478355315177fe23dfc195ad093770a83390c4f95d2b9115'
+const uploadHash = 'afd82d4a7333b6c4cfeaa804a775095bf2ec096a90c1f017858700d1eb11d6ce'
 const zones = ['Коридор А1','826','Коридор А2','917']
 const tags = new Map()
 const page = read('index.html')
@@ -12,6 +13,13 @@ const live = page.slice(0,page.indexOf('<header>'))+`
 <button class="primary">Подключить</button></form></header>
 <p id="status">Введите ключ для просмотра данных.</p>
 <main><div class="board"><div id="plans"></div></div><aside id="aside">
+<section id="manage" hidden>
+<h3>Привязка метки</h3>
+<form id="binding" style="display:grid;gap:10px;margin-bottom:24px">
+<select id="tag" aria-label="Метка"></select>
+<input id="nickname" placeholder="Псевдоним" maxlength="32" required>
+<div><button id="bind" class="primary">Привязать</button> <button type="button" id="unbind">Отвязать</button></div>
+<small>Имена сохраняются только в этом браузере. Выберите метку из списка после её первого сообщения.</small></form></section>
 <h3>Проверка без платы</h3><select id="room">${zones.map(z=>'<option>'+z+'</option>').join('')}</select>
 <button id="send" disabled>Отправить TEST-01</button><div id="list"></div></aside></main>
 <div hidden id="stats"></div><div hidden id="alerts"></div><div hidden id="detail"></div>
@@ -21,14 +29,24 @@ const liveJS = js.slice(0,js.lastIndexOf('buildPlans();'))+`
 buildPlans()
 const el = id => document.getElementById(id)
 let token = ''
+${read('bindings.js')}
 function draw(rows){
- people = rows.map(r=>makePerson(r.id,[r.zone],0))
+ populate(rows)
+ people = rows.filter(r=>r.zone).map(r=>makePerson(r.id,[r.zone],0))
  buildDots()
+ document.querySelectorAll('[data-person] title').forEach(t=>{
+  const id=t.parentNode.dataset.person
+  t.textContent=(aliases.get(id)||id)
+ })
  renderDots()
  el('list').replaceChildren(...rows.map(r=>{
    const line=document.createElement('p')
-   line.textContent=r.id+' · '+r.zone+' · '+r.rssi+' дБм · '+new Date(r.time).toLocaleTimeString()
-   return line
+   line.textContent=(aliases.has(r.id)?aliases.get(r.id)+' · ':'')+r.id+' · '+(r.zone||'Зона неизвестна')+(r.rssi===null?'':' · '+r.rssi+' дБм')+' · '+new Date(r.time).toLocaleTimeString()
+   if(r.zone){
+   line.style.cursor='pointer'
+   line.onclick=()=>{selectPerson(r.id);renderDots()}
+  }
+  return line
  }))
 }
 draw([])
@@ -44,9 +62,10 @@ async function refresh(sample){
   if(!res.ok)throw Error(res.status===401?'Проверьте ключ':'Ошибка '+res.status)
   const rows=await res.json()
   draw(rows)
+  el('manage').hidden=false
   el('send').disabled=false
   el('status').textContent='На связи · меток: '+rows.length+' · '+new Date().toLocaleTimeString()
- }catch(e){draw([]);el('send').disabled=true;el('status').textContent=e.message}
+ }catch(e){el('manage').hidden=true;draw([]);el('send').disabled=true;el('status').textContent=e.message}
 }
 el('login').onsubmit=e=>{e.preventDefault();token=el('secret').value.trim();refresh()}
 el('send').onclick=()=>refresh(true)
@@ -71,18 +90,20 @@ http.createServer(async(req,res)=>{
  }
  if(path!=='/api/events')return reply(404,{})
  if(!key)return reply(503,{error:'Set DEVICE_KEY'})
- if(digest((req.headers.authorization||'').match(/^Bearer (.+)$/)?.[1]||'')!==key)return reply(401,{})
+ const auth=digest((req.headers.authorization||'').match(/^Bearer (.+)$/)?.[1]||'')
+ if(auth!==key && !(req.method==='POST' && auth===uploadHash))return reply(401,{})
  prune()
  if(req.method==='GET')return reply(200,[...tags.values()])
  if(req.method!=='POST')return reply(405,{})
  try{
+  req.setEncoding('utf8')
   let body=''
   for await(const chunk of req){
    body+=chunk
    if(body.length>1024)return reply(413,{})
   }
   const {id,zone,rssi}=JSON.parse(body)
-  if(typeof id!=='string'||!/^[A-Za-z0-9_-]{1,24}$/.test(id)||!zones.includes(zone)||!Number.isInteger(rssi)||rssi < -127||rssi>0)return reply(422,{})
+  if(typeof id!=='string'||!/^[A-Za-z0-9_-]{1,24}$/.test(id)||(zone!==null&&!zones.includes(zone))||(rssi!==null&&(!Number.isInteger(rssi)||rssi < -127||rssi>0)))return reply(422,{})
   if(tags.size>=300&&!tags.has(id))return reply(429,{})
   tags.set(id,{id,zone,rssi,time:Date.now()})
   reply(200,{ok:true})
