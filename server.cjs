@@ -2,7 +2,7 @@ const http = require('node:http')
 const read = file => require('node:fs').readFileSync(__dirname+'/'+file,'utf8')
 const digest = value => require('node:crypto').createHash('sha256').update(value).digest('hex')
 const key = process.env.DEVICE_KEY ? digest(process.env.DEVICE_KEY) : '72d0ad66b362e109478355315177fe23dfc195ad093770a83390c4f95d2b9115'
-const zones = 'V0 R1 C101 C102 S12 R2 C201 C202'.split(' ')
+const zones = ['Коридор А1','826','Коридор А2','917']
 const tags = new Map()
 const page = read('index.html')
 const live = page.slice(0,page.indexOf('<header>'))+`
