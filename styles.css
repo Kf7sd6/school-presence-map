@@ -285,7 +285,6 @@ aside {
 .liftx { stroke: #b9ab97; stroke-width: 1.2; pointer-events: none; }
 .stairblk { fill: var(--empty); stroke: #2a241e; stroke-width: 1.6; }
 .step { stroke: #8d8376; stroke-width: 1.4; pointer-events: none; }
-.exitarrow { fill: #2a241e; stroke: #2a241e; stroke-width: 1.6; pointer-events: none; }
 .chev { fill: none; stroke: #6f675e; stroke-width: 2.4; pointer-events: none; }
 .zid { font: 700 18px var(--sans); fill: var(--ink); pointer-events: none; }
 .zname, .zsub { font: 600 12px var(--sans); fill: #5e564c; pointer-events: none; }

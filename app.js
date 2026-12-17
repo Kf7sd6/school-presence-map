@@ -26,57 +26,61 @@ const FLOORS = {
   8: {
     title: "8 этаж",
     caption: "Коридор А1 · 826",
-    view: "0 0 600 332",
-    // Главный коридор; правая половина — зона «Коридор А1»,
-    // за правым краем схемы коридор продолжается (лестница вне фото).
+    view: "0 0 1000 750",
     zones: {
-      "Коридор А1": { x: 355, y: 132, w: 237, h: 46 },
-      "826": { x: 220, y: 178, w: 55, h: 118 },
+      "Коридор А1": { x: 432, y: 436, w: 544, h: 46 },
+      "826": { x: 432, y: 482, w: 64, h: 259 },
     },
     circ: [
-      { x: 24, y: 132, w: 331, h: 46 },
-      { x: 52, y: 178, w: 36, h: 118 },
+      { x: 312, y: 189, w: 664, h: 552 },
+      { x: 116, y: 7, w: 196, h: 552 },
     ],
     rooms: [
-      { x: 24, y: 36, w: 86, h: 96 },
-      { x: 24, y: 178, w: 28, h: 118 },
-      { x: 88, y: 178, w: 22, h: 118 },
-      ...rowRooms(110, 552, 9, 36, 96),
-      { x: 110, y: 178, w: 55, h: 118 },
-      { x: 165, y: 178, w: 55, h: 118 },
-      { x: 275, y: 178, w: 55, h: 118 },
-      { x: 330, y: 178, w: 55, h: 118 },
-      { x: 385, y: 178, w: 55, h: 118 },
-      { x: 440, y: 178, w: 55, h: 118 },
-      { x: 495, y: 178, w: 57, h: 118 },
+      { x: 116, y: 13, w: 164, h: 143 },
+      { x: 116, y: 156, w: 164, h: 143 },
+      { x: 116, y: 299, w: 164, h: 156 },
+      { x: 116, y: 455, w: 164, h: 104 },
+      { x: 320, y: 189, w: 60, h: 247 },
+      { x: 380, y: 189, w: 52, h: 247 },
+      { x: 432, y: 189, w: 64, h: 247 },
+      { x: 496, y: 189, w: 84, h: 247 },
+      { x: 580, y: 189, w: 44, h: 247 },
+      { x: 624, y: 189, w: 64, h: 247 },
+      { x: 688, y: 189, w: 60, h: 247 },
+      { x: 748, y: 189, w: 68, h: 247 },
+      { x: 816, y: 189, w: 64, h: 247 },
+      { x: 880, y: 189, w: 96, h: 247 },
+      { x: 320, y: 482, w: 112, h: 259 },
+      { x: 496, y: 482, w: 72, h: 259 },
+      { x: 568, y: 482, w: 56, h: 259 },
+      { x: 624, y: 482, w: 56, h: 259 },
+      { x: 680, y: 482, w: 56, h: 259 },
+      { x: 736, y: 482, w: 56, h: 259 },
+      { x: 792, y: 482, w: 56, h: 259 },
+      { x: 848, y: 482, w: 56, h: 259 },
+      { x: 904, y: 482, w: 72, h: 259 },
     ],
-    lifts: { x: 276, y: 134, w: 36, h: 42, lx: 268, ly: 161, anchor: "end" },
-    cont: { chev: "594,140 600,155 594,170", lx: 586, ly: 176, label: "продолжение · лестница вне схемы" },
+    lifts: { x: 536, y: 273, w: 44, h: 150, lx: 528, ly: 340, anchor: "end" },
+    stair: { x: 8, y: 13, w: 84, h: 72 },
+    cont: { chev: "978,446 992,459 978,472", lx: 968, ly: 500, label: "продолжение" },
   },
   9: {
     title: "9 этаж",
     caption: "Коридор А2 · 917",
-    view: "0 0 600 332",
-    // Центральная и правая часть коридора — зона «Коридор А2».
-    // Правее центра лестничный блок; правое крыло — комнаты в два ряда.
+    view: "0 0 920 560",
     zones: {
-      "Коридор А2": { x: 200, y: 132, w: 400, h: 46 },
-      "917": { x: 384, y: 178, w: 48, h: 118 },
+      "Коридор А2": { x: 512, y: 240, w: 376, h: 58 },
+      "917": { x: 512, y: 299, w: 80, h: 240 },
     },
-    circ: [
-      { x: 24, y: 132, w: 176, h: 46 },
-    ],
+    circ: [{ x: 20, y: 20, w: 868, h: 520 }],
     rooms: [
-      ...rowRooms(24, 432, 8, 36, 96),
-      ...rowRooms(24, 312, 6, 178, 118),
-      { x: 432, y: 36, w: 84, h: 96 },
-      { x: 516, y: 36, w: 84, h: 96 },
-      { x: 432, y: 178, w: 84, h: 138 },
-      { x: 516, y: 178, w: 84, h: 138 },
+      ...rowRooms(112, 592, 6, 26, 214),
+      ...rowRooms(112, 512, 5, 299, 240),
+      ...rowRooms(686, 888, 4, 26, 214),
+      ...rowRooms(686, 888, 4, 299, 227),
     ],
-    lifts: { x: 32, y: 134, w: 36, h: 42, lx: 110, ly: 161, anchor: "start" },
-    stair: { x: 312, y: 178, w: 72, h: 118 },
-    exit: { x: 348 },
+    lifts: { x: 68, y: 104, w: 44, h: 136, lx: 60, ly: 176, anchor: "end" },
+    stair: { x: 618, y: 39, w: 68, h: 169 },
   },
 };
 
@@ -195,10 +199,11 @@ function buildPlans() {
 
     if (spec.lifts) {
       const l = spec.lifts;
-      for (const dx of [0, l.w]) {
-        svgEl("rect", { x: l.x + dx, y: l.y, width: l.w, height: l.h, class: "lift" }, svg);
-        svgEl("line", { x1: l.x + dx, y1: l.y, x2: l.x + dx + l.w, y2: l.y + l.h, class: "liftx" }, svg);
-        svgEl("line", { x1: l.x + dx + l.w, y1: l.y, x2: l.x + dx, y2: l.y + l.h, class: "liftx" }, svg);
+      for (const dy of [0, l.h / 2]) {
+        const y = l.y + dy;
+        svgEl("rect", { x: l.x, y, width: l.w, height: l.h / 2, class: "lift" }, svg);
+        svgEl("line", { x1: l.x, y1: y, x2: l.x + l.w, y2: y + l.h / 2, class: "liftx" }, svg);
+        svgEl("line", { x1: l.x + l.w, y1: y, x2: l.x, y2: y + l.h / 2, class: "liftx" }, svg);
       }
       svgEl("text", { class: "zsub", x: l.lx, y: l.ly, "text-anchor": l.anchor }, svg).textContent = "Лифт";
     }
@@ -210,12 +215,6 @@ function buildPlans() {
         svgEl("line", { x1: st.x + 6, y1: y, x2: st.x + st.w - 6, y2: y, class: "step" }, svg);
       }
       svgEl("text", { class: "zsub", x: st.x + st.w / 2, y: st.y + st.h - 6, "text-anchor": "middle" }, svg).textContent = "Лестница";
-    }
-    if (spec.exit) {
-      const x = spec.exit.x;
-      svgEl("path", { d: `M${x} 136 V148`, class: "exitarrow" }, svg);
-      svgEl("path", { d: `M${x - 6} 146 H${x + 6} L${x} 155 Z`, class: "exitarrow" }, svg);
-      svgEl("text", { class: "zsub", x: x + 10, y: 150 }, svg).textContent = "выход вниз";
     }
     if (spec.cont) {
       svgEl("polyline", { points: spec.cont.chev, class: "chev" }, svg);
