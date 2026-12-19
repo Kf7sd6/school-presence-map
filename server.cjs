@@ -4,6 +4,10 @@ const digest = value => require('node:crypto').createHash('sha256').update(value
 const key = process.env.DEVICE_KEY ? digest(process.env.DEVICE_KEY) : '72d0ad66b362e109478355315177fe23dfc195ad093770a83390c4f95d2b9115'
 const uploadHash = 'afd82d4a7333b6c4cfeaa804a775095bf2ec096a90c1f017858700d1eb11d6ce'
 const zones = ['Коридор А1','826','Коридор А2','917']
+function validZone(zone){
+ return zone===null || (typeof zone==='string' && zone.length>0 && zone===zone.trim() &&
+  Buffer.byteLength(zone)<=80 && !/[\x00-\x1f\x7f-\x9f]/u.test(zone))
+}
 const tags = new Map()
 const page = read('index.html')
 const live = page.slice(0,page.indexOf('<header>'))+`
@@ -32,7 +36,8 @@ let token = ''
 ${read('bindings.js')}
 function draw(rows){
  populate(rows)
- people = rows.filter(r=>r.zone).map(r=>makePerson(r.id,[r.zone],0))
+ const mapped = ${JSON.stringify(zones)}
+ people = rows.filter(r=>mapped.includes(r.zone)).map(r=>makePerson(r.id,[r.zone],0))
  buildDots()
  document.querySelectorAll('[data-person] title').forEach(t=>{
   const id=t.parentNode.dataset.person
@@ -42,7 +47,8 @@ function draw(rows){
  el('list').replaceChildren(...rows.map(r=>{
    const line=document.createElement('p')
    line.textContent=(aliases.has(r.id)?aliases.get(r.id)+' · ':'')+r.id+' · '+(r.zone||'Зона неизвестна')+(r.rssi===null?'':' · '+r.rssi+' дБм')+' · '+new Date(r.time).toLocaleTimeString()
-   if(r.zone){
+   if(r.zone && !mapped.includes(r.zone)) line.textContent+=' · пока нет на плане'
+   if(mapped.includes(r.zone)){
    line.style.cursor='pointer'
    line.onclick=()=>{selectPerson(r.id);renderDots()}
   }
@@ -103,7 +109,7 @@ http.createServer(async(req,res)=>{
    if(body.length>1024)return reply(413,{})
   }
   const {id,zone,rssi}=JSON.parse(body)
-  if(typeof id!=='string'||!/^[A-Za-z0-9_-]{1,24}$/.test(id)||(zone!==null&&!zones.includes(zone))||(rssi!==null&&(!Number.isInteger(rssi)||rssi < -127||rssi>0)))return reply(422,{})
+  if(typeof id!=='string'||!/^[A-Za-z0-9_-]{1,24}$/.test(id)||!validZone(zone)||(rssi!==null&&(!Number.isInteger(rssi)||rssi < -127||rssi>0)))return reply(422,{})
   if(tags.size>=300&&!tags.has(id))return reply(429,{})
   tags.set(id,{id,zone,rssi,time:Date.now()})
   reply(200,{ok:true})
