@@ -339,10 +339,43 @@ window.addEventListener('keydown',e=>{
  if(e.code==='Space'){e.preventDefault();$('btnPlay').click()}
  if(e.code==='Escape')$('back').click();
 });
-const POLL_MS=700;
+let socket,retry,deadline,failures=0;
+function stopStream(){
+ clearTimeout(retry);clearTimeout(deadline);
+ const old=socket;socket=null;old?.close();
+ clearInterval(poll);revision++;controller?.abort();controller=null;
+}
+function drawTags(data){
+ const tags=data.filter(x=>/^ESP-[0-9A-F]{12}$/i.test(x.id));
+ const rec=Block.device(tags);
+ if(rec)lastReading=rec;
+ showReading(lastReading,lastReading?'':'Нет данных метки');
+ if(!rec && lastReading)byId('instruction').textContent='Нет новых данных · последнее известное положение';
+}
+function connectStream(){
+ if(!active||!access||socket||document.hidden)return;
+ clearTimeout(retry);
+ const ws=socket=new WebSocket((location.protocol==='https:'?'wss://':'ws://')+location.host+'/stream');
+ deadline=setTimeout(()=>ws.close(),9000);
+ ws.onopen=()=>{if(socket===ws)ws.send(access)};
+ ws.onmessage=e=>{
+  if(socket!==ws)return;
+  clearTimeout(deadline);clearInterval(poll);failures=0;
+  revision++;controller?.abort();controller=null;
+  try{drawTags(JSON.parse(e.data))}
+  catch{byId('instruction').textContent='Ошибка данных метки'}
+ };
+ ws.onclose=e=>{
+  if(socket!==ws)return;
+  clearTimeout(deadline);socket=null;
+  if(e.code===4001)return disconnectTag('Проверьте ключ доступа');
+  clearInterval(poll);refresh();poll=setInterval(refresh,700);
+  retry=setTimeout(connectStream,Math.min(10000,500*2**Math.min(5,failures++)));
+ };
+}
 let access='';
 function disconnectTag(message){
-  revision++;controller?.abort();controller=null;
+  stopStream();
   access='';lastReading=null;
   $('login').hidden=false;$('logout').hidden=true;
   showReading(null,message);
@@ -351,7 +384,7 @@ $('login').onsubmit=e=>{
   e.preventDefault();access=$('secret').value.trim();$('secret').value='';
   if(!access)return;
   $('login').hidden=true;$('logout').hidden=false;
-  refresh();
+  connectStream();
 };
 $('logout').onclick=()=>disconnectTag('Введите ключ доступа');
 let poll,controller,lastReading,revision=0;
@@ -367,7 +400,7 @@ function showReading(rec,message){
       dt.textContent=label;dd.textContent=value;$('reading').append(dt,dd);
     }
   }
-  byId('instruction').textContent='Последнее известное положение · опрос каждые 0,7 с';
+  byId('instruction').textContent=socket?.readyState===WebSocket.OPEN?'Обновление при смене помещения · WebSocket':'Последнее известное положение';
 }
 async function refresh(){
   if(!active || !access || document.hidden || controller)return;
@@ -381,11 +414,8 @@ async function refresh(){
     if(!result.ok)throw Error('API');
     const data=await result.json();
     if(request!==revision)return;
-    const tags=data.filter(x=>/^ESP-[0-9A-F]{12}$/i.test(x.id));
-    const rec=Block.device(tags.length?tags:data);
-    if(rec)lastReading=rec;
-    showReading(lastReading,lastReading?'':'Нет данных метки');
-    if(!rec && lastReading)byId('instruction').textContent='Нет новых данных · последнее известное положение';
+    drawTags(data);
+    byId('instruction').textContent='Резервный опрос · восстановление WebSocket';
   }catch(error){
     if(request!==revision)return;
     const message=error.message==='Для стенда нужен один ID'?'Выберите ID на сервере':'Нет связи с сервером';
@@ -399,15 +429,14 @@ async function refresh(){
 
 function switchMode(real){
  if(active===real)return;
- active=real;pause();revision++;controller?.abort();
- clearInterval(poll);controller=null;
+ active=real;pause();stopStream();
  $('simMode').setAttribute('aria-pressed',String(!real));$('realMode').setAttribute('aria-pressed',String(real));
  document.querySelector('main').classList.toggle('connected',real);
  for(const id of ['legend','simInfo','toolbar','stats'])$(id).hidden=real;
  document.querySelector('.map-status').hidden=real;
  $('people').style.display=real?'none':'';$('tagInfo').hidden=!real;
  if(real){
-  showReading(lastReading,access?'Получение данных…':'Введите ключ доступа');refresh();poll=setInterval(refresh,POLL_MS);
+  showReading(lastReading,access?'Получение данных…':'Введите ключ доступа');connectStream();
  }else{
   zoneKey='';$('instruction').textContent='Выберите точку или помещение на плане. Бирюзовым отмечены движущиеся люди.';renderPanels();
  }
@@ -416,7 +445,7 @@ $('simMode').onclick=()=>switchMode(false);
 $('realMode').onclick=()=>switchMode(true);
 document.addEventListener('visibilitychange',()=>{
  if(document.hidden){pause();if(!active)renderStats(sim.counts())}
- else if(active)refresh();
+ else if(active){stopStream();connectStream()}
 });
 display(0,true);
 if(document.documentElement.dataset.api==='events'){

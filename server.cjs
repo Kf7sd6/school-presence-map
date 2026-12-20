@@ -85,7 +85,7 @@ function prune(){
  for(const [id,row] of tags) if(!/^ESP-[0-9A-F]{12}$/i.test(id) && Date.now()-row.time>=60000) tags.delete(id)
 }
 setInterval(prune,5000)
-http.createServer(async(req,res)=>{
+const server=http.createServer(async(req,res)=>{
  const path=req.url.split('?')[0]
  res.setHeader('Cache-Control','no-store')
  function reply(code,data){
@@ -116,6 +116,12 @@ http.createServer(async(req,res)=>{
   if(typeof id!=='string'||!/^[A-Za-z0-9_-]{1,24}$/.test(id)||!validZone(zone)||(rssi!==null&&(!Number.isInteger(rssi)||rssi < -127||rssi>0)))return reply(422,{})
   if(tags.size>=300&&!tags.has(id))return reply(429,{})
   tags.set(id,{id,zone,rssi,time:Date.now()})
+  publish()
   reply(200,{ok:true})
  }catch{reply(400,{})}
-}).listen(process.env.PORT||3000,'0.0.0.0')
+})
+const publish=require('./stream.cjs')(server,{
+ tags,prune,viewer:value=>digest(value)===key,
+ writer:auth=>digest((auth||'').match(/^Bearer (.+)$/)?.[1]||'')===uploadHash
+})
+server.listen(process.env.PORT||3000,'0.0.0.0')
