@@ -76,9 +76,13 @@ async function refresh(sample){
 el('login').onsubmit=e=>{e.preventDefault();token=el('secret').value.trim();refresh()}
 el('send').onclick=()=>refresh(true)
 setInterval(()=>refresh(),3000)`
-const files = new Map([['/',['text/html',live]],['/demo',['text/html',page]],['/styles.css',['text/css',read('styles.css')]],['/app.js',['text/javascript',js]],['/live.js',['text/javascript',liveJS]]])
+const files = new Map([['/school',['text/html',live]],['/demo',['text/html',page]],['/styles.css',['text/css',read('styles.css')]],['/app.js',['text/javascript',js]],['/live.js',['text/javascript',liveJS]]])
+files.set('/', ['text/html', read('block/index.html')])
+for(const name of ['app.js','map.js','model.js','style.css']){
+  files.set('/block/'+name,[name.endsWith('.css')?'text/css':'text/javascript',read('block/'+name)])
+}
 function prune(){
- for(const [id,row] of tags) if(Date.now()-row.time>=60000) tags.delete(id)
+ for(const [id,row] of tags) if(!/^ESP-[0-9A-F]{12}$/i.test(id) && Date.now()-row.time>=60000) tags.delete(id)
 }
 setInterval(prune,5000)
 http.createServer(async(req,res)=>{
