@@ -113,3 +113,12 @@ for(const zone of [null,'554','hall','kitchen']){
  if(zone)assert(svg.includes('fill="#a6e4d7" d="'+F.shape(B.Z[zone])+'"'));
 }
 console.log('Проверено 7 501 состояние модели, повторная прокрутка, очереди, цвета и данные метки.');
+
+for(const portrait of [true,false]){
+ for(const zone of [null,'554','556','hall','kitchen','shower','wc2']){
+  const svg=F.background({},zone,true,portrait);
+  assert.equal((svg.match(/id="live-dot"/g)||[]).length,zone?1:0);
+  assert(!svg.includes('NaN'));
+  assert(!F.background({},zone,false,portrait).includes('live-dot'));
+ }
+}

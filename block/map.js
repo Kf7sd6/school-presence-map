@@ -60,6 +60,15 @@ const Floor = (B=>{
     '<path class="zone"'+aria+' fill="'+p.fill+'" d="'+shape(z)+'"><title>'+z.name+info+'</title></path>';
    if(p.stroke)s+='<path pointer-events="none" fill="none" stroke="'+p.stroke+'" stroke-width="'+p.width+'" '+(p.dash?'stroke-dasharray="'+p.dash+'" ':'')+'d="'+inset(z,5)+'"/>';
    if(focus)s+='<path pointer-events="none" fill="none" stroke="#0f6e73" stroke-width="2.6" d="'+inset(z,10)+'"/>';
+   if(live && focus){
+    const [x,y,w,h]=z.box;
+    const xy=[x+w/2,y+h/2];
+    // Keep the marker clear of the centered bathroom labels.
+    if(z.type==='shared')xy[portrait?1:0]+=portrait?36:-28;
+    const [cx,cy]=xy;
+    s+='<g id="live-dot" transform="translate('+cx+' '+cy+') '+(portrait?'':'scale(1 '+1/scale+')')+'"><title>ESP32 · '+z.name+'</title>'+
+       '<circle r="19" fill="#1444c4" opacity=".18"/><circle r="12" fill="#1245cf" stroke="white" stroke-width="4"/></g>';
+   }
    return s+'</g>';
   }).join('');
   return frames[Number(portrait)]+surfaces+
