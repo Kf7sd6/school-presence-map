@@ -1,1 +1,1 @@
-{"name":"presence-map","private":true,"scripts":{"start":"node server.cjs","test":"node block/test.cjs && node stream.test.cjs"},"dependencies":{"ws":"^8.23.4"}}
+{"name":"presence-map","private":true,"scripts":{"start":"node server.cjs","test":"node block/test.cjs && node stream.test.cjs"}}

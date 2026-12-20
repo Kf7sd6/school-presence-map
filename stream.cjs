@@ -1,4 +1,4 @@
-const {WebSocketServer,WebSocket}=require('ws')
+const {WebSocketServer,WebSocket}=require('./vendor/ws')
 const zones=[null,'554','kitchen','556','hall','toilet','shower']
 
 module.exports=function attach(server,{tags,prune,viewer,writer}){

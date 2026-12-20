@@ -1,7 +1,7 @@
 const assert=require('node:assert/strict')
 const http=require('node:http')
 const {once}=require('node:events')
-const WS=require('ws')
+const WS=require('./vendor/ws')
 const server=http.createServer(),tags=new Map()
 require('./stream.cjs')(server,{tags,prune(){},viewer:k=>k==='read',writer:k=>k==='write'})
 async function run(){
