@@ -4,8 +4,8 @@ const Floor = (B=>{
   hall:'M82 164H416V253H379V825H226V739H293V253H82Z',
   '553':'M379 739H653V963H325V825H379Z'
  };
- const wall='M82 180V164H133V15H653V963H19V253H82V242 M133 164H145M191 164H231M279 164H333M387 164H416M210 15V164M307 15V164M416 15V173M416 240V253 M82 253H293V485M293 545V567M293 628V739H19M19 553H293 M653 253H379V428M379 489V587M379 648V749M379 810V825H305M379 496H653M379 739H653 M226 739V750M226 810V963M226 825H242M325 825V963';
- const doors='M145 164H191M231 164H279M333 164H387M416 173V240M293 485V545M293 567V628M379 428V489M379 587V648M379 749V810M226 750V810M242 825H305';
+ const wall='M82 180V164H133V15H653V963H19V253H82V242 M133 164H150M186 164H236M274 164H338M382 164H416M210 15V164M307 15V164M416 15V178M416 235V253 M82 253H293V490M293 540V572M293 623V739H19M19 553H293 M653 253H379V433M379 484V592M379 643V754M379 805V825H300M379 496H653M379 739H653 M226 739V755M226 805V963M226 825H247M325 825V963';
+ const doors='M150 164H186M236 164H274M338 164H382M416 178V235M293 490V540M293 572V623M379 433V484M379 592V643M379 754V805M226 755V805M247 825H300';
  const view='-10 -20 1176 674';
  const shape=z=>{let [x,y,w,h]=z.box;return paths[z.id]||('M'+x+' '+y+'h'+w+'v'+h+'h-'+w+'Z')};
  // Линия состояния отступает от стен внутрь помещения. У коридора и 553 сложный контур.
@@ -74,7 +74,7 @@ const Floor = (B=>{
   }).join('');
   return frames[Number(portrait)]+surfaces+
    '<path pointer-events="none" d="'+wall+'" stroke="var(--wall)" stroke-width="3.3" stroke-linecap="square" fill="none"/>'+
-   '<path d="'+doors+'" pointer-events="none" stroke="var(--door)" stroke-width="6" fill="none"/></g>'+
+   '<path d="'+doors+'" pointer-events="none" stroke="var(--door)" stroke-width="4" fill="none"/></g>'+
    B.zones.map(z=>caption(z,live,z.id===selection,portrait)).join('')+
    (portrait?'<g fill="#0f6e73" pointer-events="none"><text class="zid" x="14" y="188">Вход</text><path d="M12 208H104m-10 -9 10 9 -10 9" fill="none" stroke="#0f6e73" stroke-width="3"/></g>':
    '<g fill="#0f6e73" pointer-events="none"><text class="zid" x="243" y="630" text-anchor="middle">Вход</text>'+
