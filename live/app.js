@@ -60,9 +60,8 @@ function draw(tags){
  for(const el of old.values())el.remove()
 }
 function render(){
- $('status').textContent=connected?(real().length?'В сети · ESP32: '+real().length:'Ожидание метки'):'Нет связи с сервером'
- $('status').classList.toggle('online',real().length>0)
  const tags=[...real(),...(sim?.tags||[])]
+ $('total').textContent=tags.length
  draw(tags)
  const all=[...records,...(sim?.tags||archive)]
  const t=all.find(p=>p.id===selected)
@@ -103,14 +102,15 @@ function select(id='',zone='',history=false){
 }
 document.addEventListener('click',e=>{
  const target=e.target
- if(!target.closest('#settings'))$('settings').open=false
+
  const tag=target.closest('[data-tag]'),zone=target.closest('[data-zone]')
  if($('field').classList.contains('full')&&(tag||zone))$('expand').click()
+ if(tag||zone||target.closest('#history'))showPanel()
  if(tag){
-  if(selected===tag.dataset.tag)select()
+  if(!mobile.matches&&selected===tag.dataset.tag)select()
   else select(tag.dataset.tag,tag.closest('#dots')?'':room,tag.closest('#dots')?false:past)
- }else if(zone)select('',room===zone.dataset.zone?'':zone.dataset.zone)
- else if(target.closest('#history'))select('','',!past)
+ }else if(zone)select('',!mobile.matches&&room===zone.dataset.zone?'':zone.dataset.zone)
+ else if(target.closest('#history'))select('','',mobile.matches||!past)
  else if(target.closest('#back'))selected?select('',room,past):select()
  else if(target.closest('#map'))select()
  else if(target.closest('#edit')){
@@ -127,6 +127,7 @@ document.addEventListener('click',e=>{
  }
 })
 document.addEventListener('keydown',e=>{
+ if(e.key==='Escape'&&drawer.open)return
  if(e.key==='Escape'&&$('field').classList.contains('full')){$('expand').click();return}
  if(e.key==='Escape'&&e.target===$('query'))return
  if(e.key==='Escape'){if($('rename'))select(selected,room,past);else select()}
@@ -134,17 +135,13 @@ document.addEventListener('keydown',e=>{
   e.preventDefault();e.target.dispatchEvent(new MouseEvent('click',{bubbles:true}))
  }
 })
-function toggle(mode){
+$('play').onclick=()=>{
  archive=sim?.tags||archive
- sim=mode?new Simulation(real(),mode==='over'):null
- $('settings').open=false
+ sim=sim?null:new Simulation(real())
  $('play').setAttribute('aria-pressed',String(!!sim))
- $('play').textContent=sim?(sim.over?'Перегрузка':'Симуляция'):'Симуляция'
  if(selected.startsWith('V-'))select()
  else render()
 }
-$('play').onclick=()=>toggle(sim?null:'normal')
-document.querySelectorAll('[data-mode]').forEach(b=>b.onclick=()=>toggle(b.dataset.mode))
 setInterval(()=>{if(sim?.tick(real()))render()},500)
 narrow.addEventListener('change',()=>{zoom(1);render()})
 function update(data){records=data;connected=true;render()}
@@ -185,18 +182,21 @@ $('theme').onclick=()=>{
  theme(next)
  localStorage.setItem('geo-theme',next)
 }
-function sheet(open){
- $('panel').classList.toggle('expanded',open)
- $('handle').setAttribute('aria-expanded',String(open))
+const mobile=matchMedia('(max-width:900px), (max-height:510px) and (max-width:1024px)')
+const drawer=$('drawer')
+function layout(){
+ drawer.close()
+ const parent=mobile.matches?drawer:document.querySelector('main')
+ parent.append($('panel'))
 }
-$('handle').onclick=e=>{if(!e.detail||Math.abs(e.clientY-startY)<=12)sheet(!$('panel').classList.contains('expanded'))}
-let startY
-$('handle').onpointerdown=e=>{startY=e.clientY;e.target.setPointerCapture(e.pointerId)}
-$('handle').onpointerup=e=>{
- if(Math.abs(e.clientY-startY)>12){
-  sheet(e.clientY<startY)
- }
+function showPanel(){
+ if(mobile.matches&&!drawer.open)drawer.showModal()
 }
+layout()
+mobile.addEventListener('change',layout)
+$('openTags').onclick=()=>{select();showPanel()}
+$('closeTags').onclick=()=>drawer.close()
+drawer.onclick=e=>{if(e.target===drawer)drawer.close()}
 let scale=1,x=0,y=0,drag=null
 const map=$('map')
 function zoom(next){
