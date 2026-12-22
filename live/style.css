@@ -115,13 +115,13 @@ time{font-variant-numeric:tabular-nums}
 
 /* Состояние помещения передаётся и заливкой, и рисунком контура. */
 #map{
- --room:#EDEBEE;--vacant:#D0D0D0;--wall:#160C0D;--door:#c1bfc2;
+ --room:#EDEBEE;--vacant:#DFE1E5;--wall:#160C0D;--door:#c1bfc2;
  --empty:#666666;--warn:#F4D654;--over:#DA6263;
  --caption:#160C0D;--focus:#0f6e73
 }
 [data-theme=dark] #map{
  --room:color-mix(in srgb,#5E696F 76%,var(--base));
- --vacant:color-mix(in srgb,#5E696F 26%,var(--base));
+ --vacant:color-mix(in srgb,#5E696F 12%,var(--base));
  --wall:#D0D0D0;--door:#626c77;--caption:#fff;--focus:#64f5df;
  --empty:color-mix(in srgb,#666 50%,#D0D0D0)
 }
