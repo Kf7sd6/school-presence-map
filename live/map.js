@@ -58,7 +58,6 @@ const Floor = (B=>{
     '<path class="zone"'+aria+' fill="'+p.fill+'" d="'+shape(z)+'"><title>'+z.name+info+'</title></path>';
    if(p.stroke){
     const outline=(color,width)=>'<path pointer-events="none" fill="none" stroke="'+color+'" stroke-width="'+width+'" '+(p.dash?'stroke-dasharray="'+p.dash+'" ':'')+'d="'+inset(z,7)+'"/>';
-    if(state!=='empty')s+=outline('var(--rim)',7);
     s+=outline('var(--'+state+')',state==='empty'?2.6:4.5);
    }
    if(focus)s+='<path pointer-events="none" fill="none" stroke="var(--focus)" stroke-width="3" d="'+inset(z,14)+'"/>';

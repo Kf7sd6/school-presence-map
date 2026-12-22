@@ -50,6 +50,8 @@ small{display:block;margin-top:3px}
 h2 small{white-space:nowrap;background:var(--soft);color:var(--ink);padding:4px 10px;border-radius:12px;margin:0;font-weight:600}
 #search{gap:9px;background:var(--soft);color:var(--sub);border:1px solid var(--line);margin:0 18px 12px;border-radius:10px;padding:10px 12px}
 #search input{color:var(--ink);font-size:14px;flex:1}
+#search input:focus{outline:none;box-shadow:none}
+#search:focus-within{border-color:var(--accent)}
 input::placeholder{color:var(--sub);opacity:1}
 #list{overflow:auto;scrollbar-width:thin;padding:0 13px 15px;flex:1}
 .row{width:100%;justify-content:start;text-align:left;padding:12px 9px;gap:13px;font-weight:600;overflow-wrap:anywhere}
@@ -114,7 +116,7 @@ time{font-variant-numeric:tabular-nums}
 /* Состояние помещения передаётся и заливкой, и рисунком контура. */
 #map{
  --room:#EDEBEE;--vacant:#D0D0D0;--wall:#160C0D;--door:#fff;
- --empty:#666666;--warn:#F4D654;--over:#DA6263;--rim:#1D0B09;
+ --empty:#666666;--warn:#F4D654;--over:#DA6263;
  --caption:#160C0D;--focus:#0f6e73
 }
 [data-theme=dark] #map{
