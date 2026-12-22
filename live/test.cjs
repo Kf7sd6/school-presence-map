@@ -40,10 +40,22 @@ test('Открытый просмотр, защищённая запись, ис
   const ack=once(ws,'message'),frame=Buffer.from([zone,0,seq])
   ws.send(frame);assert.deepEqual((await ack)[0],frame)
  }
+ t.mock.timers.enable({apis:["setTimeout","Date"],now:Date.now()})
  let p=next();await send(a,1,1);assert.equal((await p)[0].zone,'554')
+ t.mock.timers.tick(10000)
  await send(a,1,2)
+ t.mock.timers.tick(16000)
+ const read=async()=> (await fetch(url.replace('ws:','http:')+'/api/events')).json()
+ assert.equal((await read())[0].active,true)
+ p=next();t.mock.timers.tick(9000)
+ const expired=(await p)[0]
+ assert.equal(expired.active,false)
+ assert.equal(expired.moves.length,1)
+ p=next();await send(a,1,3)
+ assert.equal((await p)[0].active,true)
+ t.mock.timers.reset()
  p=next();await send(b,4,1);assert.equal((await p).length,2)
- p=next();await send(a,4,3);assert.equal((await p)[0].moves.length,2)
+ p=next();await send(a,4,4);assert.equal((await p)[0].moves.length,2)
  p=next();a.close();const rows=await p
  assert.equal(rows[0].active,false);assert.equal(rows[0].moves.length,2)
  assert.equal(rows[1].active,true)

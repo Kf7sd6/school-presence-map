@@ -6,7 +6,7 @@ const esc=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll
 let records=[],sim=null,archive=[],room='',selected='',past=false,connected=false
 const real=()=>connected?records.filter(t=>t.active):[]
 const name=t=>esc(localStorage.getItem('tag:'+t.id)|| (t.virtual?'Метка '+t.id.slice(2):t.id))
-const label=t=>t.virtual?'Симуляция':t.active&&connected?'LIVE':'Нет связи'
+const label=t=>t.virtual?'Симуляция':!t.active?'Неактивна':connected?'LIVE':'Нет связи'
 const back='<button id="back">‹ &nbsp; Все метки</button>'
 const clock=new Intl.DateTimeFormat('ru',{hour:'2-digit',minute:'2-digit',second:'2-digit'})
 function slots(z,n){
@@ -77,6 +77,7 @@ function render(){
   const here=tags.includes(t)
   title=(room?back.replace('Все метки',Z[room].name):past?back.replace('Все метки','История меток'):back)+'<h2><span>'+name(t)+'</span><button id="edit" aria-label="Переименовать" title="Переименовать"><svg viewBox="0 0 24 24"><path d="m4 16 13-13 4 4-13 13-5 1zM14 6l4 4"/></svg></button></h2>'
   body='<small>'+label(t)+'</small><h3>'+(here?Z[t.zone].name:'Неактивна')+'</h3><p>ID · '+t.id+'</p>'+
+   (!t.active&&!t.virtual&&t.lastSeen?'<p>Последний сигнал · '+new Date(t.lastSeen).toLocaleString('ru')+' · '+Z[t.zone].name+'</p>':'')+
    '<details id="moves" '+(expanded?'open':'')+'><summary>Перемещения</summary>'+
    t.moves.map(m=>'<div class="move"><time>'+clock.format(m.time)+'</time>'+Z[m.zone].name+'</div>').join('')+'</details>'
  }else{

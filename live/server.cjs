@@ -24,9 +24,14 @@ function receive(id,zone){
  }
  const tag=records.get(id),wasActive=tag.active
  tag.active=true
- return enter(tag,zone==='toilet'?'wc2':zone,Date.now())||!wasActive
+ tag.lastSeen=Date.now()
+ clearTimeout(leases.get(id))
+ leases.set(id,setTimeout(()=>{leave(id);publish()},25000).unref())
+ return enter(tag,zone==='toilet'?'wc2':zone,tag.lastSeen)||!wasActive
 }
 function leave(id){
+ clearTimeout(leases.get(id))
+ leases.delete(id)
  const tag=records.get(id)
  if(tag)tag.active=false
 }
@@ -57,14 +62,9 @@ const server=http.createServer(async(req,res)=>{
   if(!/^ESP-[A-F0-9]{12}$/i.test(id)||typeof id!=='string'||typeof zone!=='string'||!(zone==='toilet'||Object.hasOwn(Z,zone)))return reply(422,{})
   if(receive(id,zone))publish()
   if(!records.get(id)?.active)return reply(429,{})
-  clearTimeout(leases.get(id))
-  leases.set(id,setTimeout(()=>{leases.delete(id);leave(id);publish()},10000))
   reply(200,{ok:true})
  }catch{reply(400,{})}
 })
-const publish=require('./stream.cjs')(server,{snapshot,writer,leave,enter(id,zone){
- clearTimeout(leases.get(id));leases.delete(id)
- return receive(id,zone)
-}})
+const publish=require('./stream.cjs')(server,{snapshot,writer,leave,enter:receive})
 return server
 }
