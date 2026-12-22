@@ -60,7 +60,6 @@ const Floor = (B=>{
     const outline=(color,width)=>'<path pointer-events="none" fill="none" stroke="'+color+'" stroke-width="'+width+'" '+(p.dash?'stroke-dasharray="'+p.dash+'" ':'')+'d="'+inset(z,7)+'"/>';
     s+=outline('var(--'+state+')',p.width);
    }
-   if(focus)s+='<path pointer-events="none" fill="none" stroke="var(--focus)" stroke-width="3" d="'+inset(z,14)+'"/>';
    if(live && focus){
     const [x,y,w,h]=z.box;
     const xy=[x+w/2,y+h/2];
@@ -72,8 +71,12 @@ const Floor = (B=>{
    }
    return s+'</g>';
   }).join('');
+  // Перекрашиваем только существующие стены, оставляя вход и двери открытыми.
+  const selected=B.zones.find(z=>z.id===selection);
+  const highlight=selected?'<clipPath id="selected-walls"><path d="'+inset(selected,-2.5)+'"/></clipPath>'+
+   '<use href="#walls" clip-path="url(#selected-walls)" stroke="var(--focus)"/>':'';
   return frames[Number(portrait)]+surfaces+
-   '<path pointer-events="none" d="'+wall+'" stroke="var(--wall)" stroke-width="3.3" stroke-linecap="square" fill="none"/>'+
+   '<g stroke="var(--wall)"><path id="walls" pointer-events="none" d="'+wall+'" stroke-width="3.3" stroke-linecap="square" fill="none"/>'+highlight+'</g>'+
    '<path d="'+doors+'" pointer-events="none" stroke="var(--door)" stroke-width="4" fill="none"/></g>'+
    B.zones.map(z=>caption(z,live,z.id===selection,portrait)).join('')+
    (portrait?'<g fill="#0f6e73" pointer-events="none"><text class="zid" x="14" y="188">Вход</text><path d="M12 208H104m-10 -9 10 9 -10 9" fill="none" stroke="#0f6e73" stroke-width="3"/></g>':
