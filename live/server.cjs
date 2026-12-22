@@ -26,7 +26,7 @@ function receive(id,zone){
  tag.active=true
  tag.lastSeen=Date.now()
  clearTimeout(leases.get(id))
- leases.set(id,setTimeout(()=>{leave(id);publish()},25000).unref())
+ leases.set(id,setTimeout(()=>{leave(id);publish()},11000).unref())
  return enter(tag,zone==='toilet'?'wc2':zone,tag.lastSeen)||!wasActive
 }
 function leave(id){

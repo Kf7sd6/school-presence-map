@@ -44,10 +44,10 @@ test('Открытый просмотр, защищённая запись, ис
  let p=next();await send(a,1,1);assert.equal((await p)[0].zone,'554')
  t.mock.timers.tick(10000)
  await send(a,1,2)
- t.mock.timers.tick(16000)
+ t.mock.timers.tick(10999)
  const read=async()=> (await fetch(url.replace('ws:','http:')+'/api/events')).json()
  assert.equal((await read())[0].active,true)
- p=next();t.mock.timers.tick(9000)
+ p=next();t.mock.timers.tick(1)
  const expired=(await p)[0]
  assert.equal(expired.active,false)
  assert.equal(expired.moves.length,1)
