@@ -117,12 +117,12 @@ time{font-variant-numeric:tabular-nums}
 #field{
  --room:#EDEBEE;--vacant:#D0D0D0;--wall:#160C0D;--door:#c1bfc2;
  --empty:#666666;--warn:#F4D654;--over:#DA6263;
- --caption:#160C0D;--focus:#1885ff
+ --caption:#160C0D;--focus:#008e79;--focus-pulse:#00ad93
 }
 [data-theme=dark] #field{
  --room:color-mix(in srgb,#5E696F 76%,var(--base));
  --vacant:color-mix(in srgb,#5E696F 12%,var(--base));
- --wall:#aab1bb;--door:#626c77;--caption:#fff;
+ --wall:#aab1bb;--door:#626c77;--caption:#fff;--focus:#51cdbb;--focus-pulse:#82eadb;
  --empty:color-mix(in srgb,#666 50%,#D0D0D0)
 }
 #map .zone{fill:var(--room)}
@@ -166,8 +166,7 @@ time{font-variant-numeric:tabular-nums}
 #legend .warning{border:2px dashed var(--warn)}
 #legend .overload{border:2px solid var(--over)}
 @media(max-width:370px){#zoom button,#zoom summary{min-width:29px;padding:0}#openTags{padding:0 7px}}
-.selected-walls{stroke-width:4.6}
 @media(prefers-reduced-motion:no-preference){
  .selected-walls{animation:wall-pulse 2.2s ease-in-out infinite}
 }
-@keyframes wall-pulse{50%{stroke-width:5.8}}
+@keyframes wall-pulse{50%{stroke:var(--focus-pulse)}}
