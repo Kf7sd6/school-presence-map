@@ -13,10 +13,10 @@ function slots(z,n){
  const [x,y,w,h]=z.box
  let left=x+68,right=x+w-68,top=y+76,bottom=y+h-46,cols=Math.min(n,3)
  if(narrow.matches){left=x+38;right=x+w-38;if(z.id==='kitchen')top=y+108}
- if(z.type==='shared'){
+ if(z.type==='shared'&&z.id!=='kitchen'){
   cols=2
   left=x+23;right=x+w-23;top=y+h/2+39;bottom=top
-  if(!narrow.matches){return Array.from({length:n},(_,i)=>[x+w/2+(z.id==='wc1'?18:30),y+18+i*(h-36)/Math.max(1,n-1)])}
+  if(!narrow.matches){return Array.from({length:n},(_,i)=>[x+Math.round(w*.32),y+h/2+(i-(n-1)/2)*38])}
  }
  const rows=Math.ceil(n/cols)
  return Array.from({length:n},(_,i)=>{
@@ -43,7 +43,7 @@ function draw(tags){
     el=document.createElementNS('http://www.w3.org/2000/svg','g')
     el.dataset.tag=t.id
     el.setAttribute('role','button');el.setAttribute('tabindex','0')
-    el.innerHTML='<circle r="20" fill="transparent"/><circle class="ring" r="17"/><circle class="core" r="14" stroke="white" stroke-width="3"/><text y="5" text-anchor="middle"></text>'
+    el.innerHTML='<title></title><circle r="20" fill="transparent"/><circle class="ring" r="17"/><circle class="core" r="14" stroke="white" stroke-width="3"/><text y="5" text-anchor="middle"></text>'
     el.style.setProperty('--pin',color(t))
     el.querySelector('text').textContent=t.virtual?Number(t.id.slice(2)):''
     $('dots').append(el)
@@ -52,9 +52,11 @@ function draw(tags){
     el.dataset.place=z.id
     if(!matchMedia('(prefers-reduced-motion: reduce)').matches)el.animate([{opacity:.75},{opacity:1}],220)
    }
-   el.setAttribute('transform','translate('+x+' '+y+')'+(z.type==='shared'?' scale(.82)':''))
+   el.setAttribute('transform','translate('+x+' '+y+')')
    el.setAttribute('class',(t.virtual?'virtual':'live')+(selected===t.id?' selected':''))
-   el.setAttribute('aria-label',(localStorage.getItem('tag:'+t.id)||t.id)+' · '+z.name)
+   const hint=[localStorage.getItem('tag:'+t.id)|| (t.virtual?'Метка '+t.id.slice(2):t.id),label(t),z.name].join(' · ')
+   el.firstElementChild.textContent=hint
+   el.setAttribute('aria-label',hint)
   })
  }
  for(const el of old.values())el.remove()
@@ -167,8 +169,10 @@ function connect(){
   setTimeout(connect,2500)
  }
 }
-const colors=['#1859dc','#007a70','#7641c9','#ad4823','#276889','#b02761']
-const color=t=>t.virtual?colors[(Number(t.id.slice(2))-1)%colors.length]:'#003cba'
+const color=t=>t.virtual?'var(--virtual)':'var(--real)'
+document.addEventListener('click',e=>{if(!e.target.closest('#legend'))$('legend').open=false})
+document.addEventListener('keydown',e=>{if(e.key==='Escape')$('legend').open=false})
+
 $('query').oninput=render
 function theme(value){
  document.documentElement.dataset.theme=value

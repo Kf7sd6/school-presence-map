@@ -25,13 +25,13 @@ const Floor = (B=>{
  // стен и людей. Подписи и радиусы меток сохраняют экранные пропорции.
  const scale=1.18, matrix='matrix(0 -1 '+scale+' 0 0 653)';
  const anchors={
-  551:[269,32],552:[512,32],553:[755,32],554:[755,610],555:[568,610],556:[269,610],
-  kitchen:[31,32],hall:[208.5,454,'Коридор'],wash:[89.5,283,'Душевая'],
-  shower:[89.5,385,'Умывальная'],wc1:[89.5,475,'Санузел 1'],wc2:[894,371,'Санузел 2']
+  551:[269,32],552:[512,32],553:[755,32],554:[755,461],555:[568,392],556:[269,392],
+  kitchen:[31,32],hall:[208.5,454,'Коридор'],wash:[89.5,278,'Душевая'],
+  shower:[89.5,374,'Умывальная'],wc1:[89.5,468,'Санузел 1'],wc2:[894,357,'Санузел 2']
  };
  const portraitView='0 -2 672 981';
  const narrow={
-  551:[604,296],552:[604,538],553:[604,782],554:[68,771],555:[68,590],556:[68,291],
+  551:[426,292],552:[426,535],553:[426,778],554:[66,778],555:[66,592],556:[66,292],
   wc1:[171,94,'С/У 1'],wc2:[274,897,'С/У 2'],shower:[258,94,'Умыв.'],wash:[361,94,'Душ'],
   kitchen:[610,84,'Кухня'],hall:[195,218,'Коридор']
  };
@@ -58,7 +58,7 @@ const Floor = (B=>{
     '<path class="zone"'+aria+' fill="'+p.fill+'" d="'+shape(z)+'"><title>'+z.name+info+'</title></path>';
    if(p.stroke){
     const outline=(color,width)=>'<path pointer-events="none" fill="none" stroke="'+color+'" stroke-width="'+width+'" '+(p.dash?'stroke-dasharray="'+p.dash+'" ':'')+'d="'+inset(z,7)+'"/>';
-    s+=outline('var(--'+state+')',state==='empty'?2.6:4.5);
+    s+=outline('var(--'+state+')',p.width);
    }
    if(focus)s+='<path pointer-events="none" fill="none" stroke="var(--focus)" stroke-width="3" d="'+inset(z,14)+'"/>';
    if(live && focus){

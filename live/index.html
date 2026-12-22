@@ -22,6 +22,17 @@
 <button id="openTags" aria-haspopup="dialog" aria-controls="drawer"><svg viewBox="0 0 24 24"><path d="M9 6h12M9 12h12M9 18h12M3 6h1M3 12h1M3 18h1"/></svg>Метки <span id="total">0</span></button>
 <svg id="map" aria-label="План блока 551–556"><g id="plan"></g><g id="dots"></g></svg>
 <div id="zoom">
+<details id="legend">
+<summary aria-label="Обозначения" title="Обозначения"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-9v.3"/></svg></summary>
+<div>
+<span><i class="physical"></i>Реальная метка</span>
+<span><i class="simulated"></i>Виртуальная метка</span>
+<span><i class="vacant"></i>Пусто</span>
+<span><i class="occupied"></i>Есть люди</span>
+<span><i class="warning"></i>Заполнено на 80–100%</span>
+<span><i class="overload"></i>Вместимость превышена</span>
+</div>
+</details>
 <button id="minus" aria-label="Отдалить"><svg viewBox="0 0 24 24"><path d="M5 12h14"/></svg></button>
 <button id="fit" aria-label="Вернуть исходный масштаб">100%</button>
 <button id="plus" aria-label="Приблизить"><svg viewBox="0 0 24 24"><path d="M5 12h14M12 5v14"/></svg></button>

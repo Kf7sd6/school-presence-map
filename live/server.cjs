@@ -40,7 +40,7 @@ function leave(id){
  if(tag)tag.active=false
 }
 const snapshot=()=>[...records.values()]
-const files=new Map(['index.html','style.css','model.js','map.js','app.js'].map(name=>[
+const files=new Map(['index.html','style.css','model.js','map.js','app.js','NeverMind-DemiBold.ttf','NeverMind-LICENSE.txt'].map(name=>[
  '/'+(name==='index.html'?'':name),require('node:fs').readFileSync(__dirname+'/'+name)
 ]))
 const server=http.createServer(async(req,res)=>{
@@ -52,7 +52,7 @@ const server=http.createServer(async(req,res)=>{
  }
  if(path==='/health')return reply(200,{ok:true,configured:!!uploadHash,version:'2026-12-22'})
  if(files.has(path)){
-  res.setHeader('Content-Type',(path==='/'?'text/html':path.endsWith('.js')?'text/javascript':'text/css')+'; charset=utf-8')
+  res.setHeader('Content-Type',path.endsWith('.ttf')?'font/ttf':path.endsWith('.txt')?'text/plain; charset=utf-8':(path==='/'?'text/html':path.endsWith('.js')?'text/javascript':'text/css')+'; charset=utf-8')
   return res.end(files.get(path))
  }
  if(path!=='/api/events')return legacy(req,res)

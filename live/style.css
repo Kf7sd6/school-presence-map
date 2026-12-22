@@ -31,7 +31,7 @@ section{position:relative;flex:1;min-width:0;min-height:0;overflow:hidden;backgr
 #fit{min-width:54px}
 #expand{border-left:1px solid var(--line)}
 #map{display:block;width:96%;height:calc(100% - 120px);margin:56px auto 0;touch-action:none;user-select:none;overflow:visible}
-.zid{font:700 18px "Manrope","Segoe UI",sans-serif;fill:#160C0D;pointer-events:none}
+.zid{font:600 18px "NeverMind","Segoe UI",sans-serif;fill:#160C0D;pointer-events:none}
 [data-theme=dark] #plan>g:last-child .zid{fill:var(--ink)}
 [data-theme=dark] #plan>g:last-child path{stroke:#5be3cf}
 .zone,[data-tag]{cursor:pointer}
@@ -114,15 +114,15 @@ time{font-variant-numeric:tabular-nums}
 }
 
 /* Состояние помещения передаётся и заливкой, и рисунком контура. */
-#map{
- --room:#EDEBEE;--vacant:#DFE1E5;--wall:#160C0D;--door:#c1bfc2;
+#field{
+ --room:#EDEBEE;--vacant:#D0D0D0;--wall:#160C0D;--door:#c1bfc2;
  --empty:#666666;--warn:#F4D654;--over:#DA6263;
  --caption:#160C0D;--focus:#0f6e73
 }
-[data-theme=dark] #map{
+[data-theme=dark] #field{
  --room:color-mix(in srgb,#5E696F 76%,var(--base));
  --vacant:color-mix(in srgb,#5E696F 12%,var(--base));
- --wall:#D0D0D0;--door:#626c77;--caption:#fff;--focus:#64f5df;
+ --wall:#aab1bb;--door:#626c77;--caption:#fff;--focus:#64f5df;
  --empty:color-mix(in srgb,#666 50%,#D0D0D0)
 }
 #map .zone{fill:var(--room)}
@@ -150,3 +150,18 @@ time{font-variant-numeric:tabular-nums}
  #drawer{margin:auto 0 0;width:100%;border-radius:20px 20px 0 0}
  #drawer #panel{height:72dvh}
 }
+
+@font-face{font-family:NeverMind;src:url("/NeverMind-DemiBold.ttf") format("truetype");font-weight:600;font-display:swap}
+:root{--virtual:#2659c9;--real:#007b72}
+[data-theme=light] #field{background-color:white}
+#legend summary{border-right:1px solid var(--line)}
+#legend[open] summary{color:var(--accent);background:var(--soft)}
+#legend div{position:absolute;bottom:calc(100% + 8px);right:0;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:14px 16px;box-shadow:0 6px 24px #0002;display:grid;gap:10px;width:max-content;font-weight:500;max-height:65dvh;overflow:auto}
+#legend span{display:flex;align-items:center;gap:10px}
+#legend i{width:18px;height:15px;border-radius:3px;background:var(--room);border:1px solid var(--line)}
+#legend .vacant{background:var(--vacant)}
+#legend .physical,#legend .simulated{border-radius:50%;height:18px;background:var(--real);border:2px solid white}
+#legend .simulated{background:var(--virtual)}
+#legend .warning{border:2px dashed var(--warn)}
+#legend .overload{border:2px solid var(--over)}
+@media(max-width:370px){#zoom button,#zoom summary{min-width:29px;padding:0}#openTags{padding:0 7px}}
