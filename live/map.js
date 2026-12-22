@@ -81,6 +81,28 @@ const Floor = (B=>{
    '<g fill="#0f6e73" pointer-events="none"><text class="zid" x="243" y="630" text-anchor="middle">Вход</text>'+
    '<path d="M243 607V553m-8 9 8-9 8 9" fill="none" stroke="#0f6e73" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></g>');
  }
+ // Positions in the existing corridor polygon, before screen rotation.
+ function hallPoints(tags){
+  const anchors={'hall-554':[320,781],'hall-middle':[336,500],'hall-kitchen':[319,209]}
+  const used=[],points=[]
+  // Reserve physical positions before distributing simulated occupants.
+  tags.forEach((t,i)=>{
+   if(!Object.hasOwn(anchors,t.section))return
+   const [x,y]=anchors[t.section]
+   const n=tags.slice(0,i).filter(a=>a.section===t.section).length
+   const maxOffset=t.section==='hall-middle'?136:68
+   const offset=Math.min(maxOffset,Math.ceil(n/2)*34)*(n%2?1:-1)
+   const xy=t.section==='hall-middle'?[x,y+offset]:[x+offset,y]
+   points[i]=xy;used.push(xy)
+  })
+  const slots=[500,452,548,404,596,356,644,308,692,260,740,212,782].map(y=>[336,y])
+  tags.forEach((t,i)=>{
+   if(points[i])return
+   const xy=slots.find(([x,y])=>used.every(([a,b])=>Math.hypot(a-x,b-y)>=34))||[336,500]
+   points[i]=xy;used.push(xy)
+  })
+  return points
+ }
  function screen(p,portrait){return portrait?p.xy:[scale*p.xy[1],653-p.xy[0]]}
  function markers(list){
   return list.map(p=>'<g pointer-events="none" id="aura-'+p.id+'"><circle r="30"/></g>').join('')+
@@ -88,6 +110,6 @@ const Floor = (B=>{
     '<title>'+p.id+'</title><circle r="10" fill="transparent" class="focus-ring" stroke-width="2"/>'+
     '<circle class="tag" r="6"/></g>').join('');
  }
- return {background,markers,screen,view,portraitView,shape,palette,wall,doors}
+ return {background,markers,hallPoints,screen,view,portraitView,shape,palette,wall,doors}
 })(typeof module!=='undefined'?require('./model.js'):Block);
 if(typeof module!=='undefined')module.exports=Floor;

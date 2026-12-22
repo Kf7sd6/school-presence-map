@@ -1,5 +1,5 @@
 const {WebSocketServer,WebSocket}=require('../vendor/ws')
-const zones=[null,'554','kitchen','556','hall','toilet','shower']
+const zones=[null,'554','kitchen','556','hall','toilet','shower','hall-554','hall-middle','hall-kitchen']
 
 module.exports=function attach(server,{snapshot,enter,leave,writer}){
  const wss=new WebSocketServer({noServer:true,maxPayload:512,perMessageDeflate:false})

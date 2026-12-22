@@ -23,11 +23,15 @@ function receive(id,zone){
   records.set(id,{id:'ESP-'+alias,moves:[]})
  }
  const tag=records.get(id),wasActive=tag.active
+ const section=zone.startsWith('hall-')?zone:null
+ const moved=section!==tag.section
+ tag.section=section
+ if(section)zone='hall'
  tag.active=true
  tag.lastSeen=Date.now()
  clearTimeout(leases.get(id))
  leases.set(id,setTimeout(()=>{leave(id);publish()},11000).unref())
- return enter(tag,zone==='toilet'?'wc2':zone,tag.lastSeen)||!wasActive
+ return enter(tag,zone==='toilet'?'wc2':zone,tag.lastSeen)||!wasActive||moved
 }
 function leave(id){
  clearTimeout(leases.get(id))

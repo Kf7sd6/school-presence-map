@@ -56,6 +56,20 @@ test('Открытый просмотр, защищённая запись, ис
  t.mock.timers.reset()
  p=next();await send(b,4,1);assert.equal((await p).length,2)
  p=next();await send(a,4,4);assert.equal((await p)[0].moves.length,2)
+ const floor=require('./map')
+ const xs=[]
+ for(const [code,section] of [[7,'hall-554'],[8,'hall-middle'],[9,'hall-kitchen']]){
+  p=next();await send(a,code,code)
+  const [tag]=(await p)
+  assert.equal(tag.zone,'hall');assert.equal(tag.section,section)
+  assert.equal(tag.moves.length,2)
+  const [sim,xy]=floor.hallPoints([{virtual:true},tag])
+  assert.notDeepEqual(sim,xy)
+  xs.push(floor.screen({xy},false)[0])
+  assert.deepEqual(floor.screen({xy},true),xy)
+ }
+ assert(xs[0]>xs[1]&&xs[1]>xs[2])
+ p=next();await send(a,4,10);assert.equal((await p)[0].section,null)
  p=next();a.close();const rows=await p
  assert.equal(rows[0].active,false);assert.equal(rows[0].moves.length,2)
  assert.equal(rows[1].active,true)

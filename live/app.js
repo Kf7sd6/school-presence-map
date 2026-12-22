@@ -11,7 +11,6 @@ const back='<button id="back">‹ &nbsp; Все метки</button>'
 const clock=new Intl.DateTimeFormat('ru',{hour:'2-digit',minute:'2-digit',second:'2-digit'})
 function slots(z,n){
  const [x,y,w,h]=z.box
- if(z.id==='hall')return Array.from({length:n},(_,i)=>[336,292+i*450/Math.max(9,n-1)])
  let left=x+68,right=x+w-68,top=y+76,bottom=y+h-46,cols=Math.min(n,3)
  if(narrow.matches){left=x+38;right=x+w-38;if(z.id==='kitchen')top=y+108}
  if(z.type==='shared'){
@@ -35,7 +34,7 @@ function draw(tags){
  if($('plan').source!==html){$('plan').innerHTML=html;$('plan').source=html}
  const old=new Map([...$('dots').children].map(el=>[el.dataset.tag,el]))
  for(const z of zones){
-  const group=groups[z.id],points=slots(z,group.length)
+  const group=groups[z.id],points=z.id==='hall'?Floor.hallPoints(group):slots(z,group.length)
   group.forEach((t,i)=>{
    const [x,y]=Floor.screen({xy:points[i]},portrait)
    let el=old.get(t.id)
