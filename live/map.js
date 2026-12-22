@@ -73,10 +73,10 @@ const Floor = (B=>{
   }).join('');
   // Перекрашиваем только существующие стены, оставляя вход и двери открытыми.
   const selected=B.zones.find(z=>z.id===selection);
-  const highlight=selected?'<clipPath id="selected-walls"><path d="'+inset(selected,-2.5)+'"/></clipPath>'+
-   '<use href="#walls" clip-path="url(#selected-walls)" stroke="var(--focus)"/>':'';
+  const highlight=selected?'<clipPath id="selected-walls"><path d="'+inset(selected,-3.2)+'"/></clipPath>'+
+   '<use class="selected-walls" href="#walls" clip-path="url(#selected-walls)" stroke="var(--focus)"/>':'';
   return frames[Number(portrait)]+surfaces+
-   '<g stroke="var(--wall)"><path id="walls" pointer-events="none" d="'+wall+'" stroke-width="3.3" stroke-linecap="square" fill="none"/>'+highlight+'</g>'+
+   '<g stroke="var(--wall)" stroke-width="3.3"><path id="walls" pointer-events="none" d="'+wall+'" stroke-linecap="square" fill="none"/>'+highlight+'</g>'+
    '<path d="'+doors+'" pointer-events="none" stroke="var(--door)" stroke-width="4" fill="none"/></g>'+
    B.zones.map(z=>caption(z,live,z.id===selection,portrait)).join('')+
    (portrait?'<g fill="#0f6e73" pointer-events="none"><text class="zid" x="14" y="188">Вход</text><path d="M12 208H104m-10 -9 10 9 -10 9" fill="none" stroke="#0f6e73" stroke-width="3"/></g>':
