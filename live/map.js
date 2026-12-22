@@ -16,7 +16,7 @@ const Floor = (B=>{
   return 'M'+(x+p)+' '+(y+p)+'h'+(w-2*p)+'v'+(h-2*p)+'H'+(x+p)+'Z';
  }
  const palette={
-  empty:{fill:'#D0D0D0',stroke:'#666666',width:2.3,dash:'7 5',name:'Пусто'},
+  empty:{fill:'#D0D0D0',name:'Пусто'},
   ok:{fill:'#EDEBEE',name:'Норма'},
   warn:{fill:'#EDEBEE',stroke:'#F4D654',width:3.0,dash:'8 5',name:'Близко к порогу'},
   over:{fill:'#EDEBEE',stroke:'#DA6263',width:3.4,name:'Перегрузка'}
